@@ -12,6 +12,11 @@ import type { ConfigEnv } from "vite";
 
 export default (env: ConfigEnv) =>
   defineConfig({
+    nitro: {
+      // Build a standalone Node.js server for AI Studio Publish / Cloud Run
+      // (inside Lovable builds, LOVABLE_NITRO_PRESET overrides this automatically).
+      preset: "node-server",
+    },
     tanstackStart: {
       // Redirect TanStack Start's bundled server entry to src/server.ts (our SSR error wrapper).
       // nitro/vite builds from this
