@@ -38,7 +38,7 @@ function NotFoundComponent() {
   );
 }
 
-const CHUNK_RELOAD_KEY = "yildizim:chunk-reload-attempted";
+const CHUNK_RELOAD_KEY = "falora:chunk-reload-attempted";
 
 function isChunkLoadError(error: unknown): boolean {
   const msg = error instanceof Error ? error.message : String(error);
@@ -108,14 +108,14 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "mobile-web-app-capable", content: "yes" },
       { name: "apple-mobile-web-app-capable", content: "yes" },
       { name: "apple-mobile-web-app-status-bar-style", content: "black-translucent" },
-      { name: "apple-mobile-web-app-title", content: "Yıldızım" },
-      { title: "Yıldızım — Astroloji, Kahve Falı, Tarot ve Rüya Yorumu" },
+      { name: "apple-mobile-web-app-title", content: "FALORA" },
+      { title: "FALORA — Astroloji, Kahve Falı, Tarot ve Rüya Yorumu" },
       {
         name: "description",
         content:
-          "Yıldızım: günlük burç yorumu, gerçek doğum haritası, kahve falı, tarot ve rüya yorumu. Eğlence ve kendini keşfetme için.",
+          "FALORA: günlük burç yorumu, gerçek doğum haritası, kahve falı, tarot ve rüya yorumu. Eğlence ve kendini keşfetme için.",
       },
-      { property: "og:title", content: "Yıldızım" },
+      { property: "og:title", content: "FALORA" },
       {
         property: "og:description",
         content:

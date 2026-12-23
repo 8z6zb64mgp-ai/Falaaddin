@@ -17,12 +17,12 @@ export const Route = createFileRoute("/auth")({
     search["mode"] === "signup" ? { mode: "signup" } : {},
   head: () => ({
     meta: [
-      { title: "Giriş yap veya kayıt ol — Yıldızım" },
-      { name: "description", content: "Yıldızım hesabına giriş yap ya da yeni bir hesap oluştur." },
-      { property: "og:title", content: "Giriş yap veya kayıt ol — Yıldızım" },
+      { title: "Giriş yap veya kayıt ol — FALORA" },
+      { name: "description", content: "FALORA hesabına giriş yap ya da yeni bir hesap oluştur." },
+      { property: "og:title", content: "Giriş yap veya kayıt ol — FALORA" },
       {
         property: "og:description",
-        content: "Yıldızım hesabına giriş yap ya da yeni bir hesap oluştur.",
+        content: "FALORA hesabına giriş yap ya da yeni bir hesap oluştur.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },

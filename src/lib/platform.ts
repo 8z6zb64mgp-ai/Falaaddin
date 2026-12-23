@@ -14,8 +14,8 @@ export function getPlatform(): Platform {
 }
 
 export const PRODUCT_IDS = {
-  monthly: "yildizim_premium_monthly",
-  yearly: "yildizim_premium_yearly",
+  monthly: "falora_premium_monthly",
+  yearly: "falora_premium_yearly",
 } as const;
 export type PlanId = keyof typeof PRODUCT_IDS;
 

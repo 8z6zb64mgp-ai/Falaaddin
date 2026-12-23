@@ -6,16 +6,16 @@ import { useI18n } from "@/lib/i18n";
 export const Route = createFileRoute("/privacy")({
   head: () => ({
     meta: [
-      { title: "Gizlilik ve Kullanım Koşulları — Yıldızım" },
+      { title: "Gizlilik ve Kullanım Koşulları — FALORA" },
       {
         name: "description",
         content:
-          "Yıldızım hangi verileri işler, neden işler ve haklarınız nelerdir. Yorumlar eğlence amaçlıdır.",
+          "FALORA hangi verileri işler, neden işler ve haklarınız nelerdir. Yorumlar eğlence amaçlıdır.",
       },
-      { property: "og:title", content: "Gizlilik ve Kullanım Koşulları — Yıldızım" },
+      { property: "og:title", content: "Gizlilik ve Kullanım Koşulları — FALORA" },
       {
         property: "og:description",
-        content: "Yıldızım hangi verileri işler, neden işler ve haklarınız nelerdir.",
+        content: "FALORA hangi verileri işler, neden işler ve haklarınız nelerdir.",
       },
       { property: "og:type", content: "article" },
       { name: "twitter:card", content: "summary" },

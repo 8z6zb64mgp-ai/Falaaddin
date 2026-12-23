@@ -12,15 +12,15 @@ import { errorCode, getServices } from "@/lib/services";
 export const Route = createFileRoute("/forgot-password")({
   head: () => ({
     meta: [
-      { title: "Şifreni sıfırla — Yıldızım" },
+      { title: "Şifreni sıfırla — FALORA" },
       {
         name: "description",
-        content: "Yıldızım hesabının şifresini yenilemek için e-posta bağlantısı iste.",
+        content: "FALORA hesabının şifresini yenilemek için e-posta bağlantısı iste.",
       },
-      { property: "og:title", content: "Şifreni sıfırla — Yıldızım" },
+      { property: "og:title", content: "Şifreni sıfırla — FALORA" },
       {
         property: "og:description",
-        content: "Yıldızım hesabının şifresini yenilemek için e-posta bağlantısı iste.",
+        content: "FALORA hesabının şifresini yenilemek için e-posta bağlantısı iste.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },

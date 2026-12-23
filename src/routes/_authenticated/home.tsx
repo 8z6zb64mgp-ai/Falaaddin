@@ -215,7 +215,7 @@ function HomePage() {
         </div>
       </Panel>
 
-      {/* Yıldızım AI quick prompt */}
+      {/* FALORA AI quick prompt */}
       <Link
         to="/ai"
         className="card-celestial flex items-center justify-between gap-4 p-4 transition-transform active:scale-[0.98]"

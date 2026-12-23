@@ -58,7 +58,10 @@ export function usedToday(
   type: Reading["type"],
   now: Date = new Date(),
 ): number {
-  const day = now.toDateString();
-  return readings.filter((r) => r.type === type && new Date(r.createdAt).toDateString() === day)
-    .length;
+  const day = now.toISOString().slice(0, 10);
+  return readings.filter((r) => {
+    if (r.type !== type) return false;
+    const created = new Date(r.createdAt);
+    return !Number.isNaN(created.getTime()) && created.toISOString().slice(0, 10) === day;
+  }).length;
 }

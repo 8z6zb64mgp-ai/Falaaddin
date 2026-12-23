@@ -1,4 +1,4 @@
--- Yıldızım — PROPOSED Supabase schema (not applied, not yet verified).
+-- FALORA — PROPOSED Supabase schema (not applied, not yet verified).
 -- Apply it through the Supabase-backed project workflow once the project is
 -- connected, then verify every policy with two test users before going live.
 -- Column names match src/lib/services/supabase.ts.
@@ -128,7 +128,7 @@ create policy "own journal update" on public.journal_entries for update to authe
   using (user_id = auth.uid()) with check (user_id = auth.uid());
 create policy "own journal delete" on public.journal_entries for delete to authenticated using (user_id = auth.uid());
 
--- ---------- Yıldızım AI Messages ----------
+-- ---------- FALORA AI Messages ----------
 create table public.ai_messages (
   id uuid primary key default gen_random_uuid(),
   user_id uuid not null references auth.users (id) on delete cascade,

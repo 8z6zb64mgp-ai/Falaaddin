@@ -51,12 +51,18 @@ async function isUserPremiumServer(
     order: "verified_at.desc",
     limit: "1",
   });
-  const entRes = await fetch(`${baseUrl}/rest/v1/subscription_entitlements?${query.toString()}`, {
-    headers: {
-      Authorization: `Bearer ${serviceRoleKey}`,
-      apikey: serviceRoleKey,
-    },
-  });
+  let entRes: Response;
+  try {
+    entRes = await fetch(`${baseUrl}/rest/v1/subscription_entitlements?${query.toString()}`, {
+      headers: {
+        Authorization: `Bearer ${serviceRoleKey}`,
+        apikey: serviceRoleKey,
+      },
+    });
+  } catch (err) {
+    console.error("[FALORA entitlement]", err, userId);
+    return false;
+  }
   if (!entRes.ok) return false;
   const rows = (await entRes.json()) as Array<{
     status?: string;
@@ -136,14 +142,14 @@ async function checkFreeDailyQuota(
       },
     });
   } catch (err) {
-    console.error("[Yıldızım quota]", err, readingType);
+    console.error("[FALORA quota]", err, readingType);
     return jsonResponse(
       { code: "quota_unavailable", error: "Could not verify daily usage quota. Please try again." },
       503,
     );
   }
   if (!res.ok) {
-    console.error("[Yıldızım quota]", res.status, readingType);
+    console.error("[FALORA quota]", res.status, readingType);
     return jsonResponse(
       { code: "quota_unavailable", error: "Could not verify daily usage quota. Please try again." },
       503,
@@ -185,12 +191,24 @@ async function verifyAccess(
   }
 
   const baseUrl = supabaseUrl.replace(/\/$/, "");
-  const userRes = await fetch(`${baseUrl}/auth/v1/user`, {
-    headers: {
-      Authorization: `Bearer ${token}`,
-      apikey: serviceRoleKey,
-    },
-  });
+  let userRes: Response;
+  try {
+    userRes = await fetch(`${baseUrl}/auth/v1/user`, {
+      headers: {
+        Authorization: `Bearer ${token}`,
+        apikey: serviceRoleKey,
+      },
+    });
+  } catch (err) {
+    console.error("[FALORA auth]", err);
+    return {
+      ok: false,
+      response: jsonResponse(
+        { code: "auth_unavailable", error: "Authentication service is temporarily unavailable." },
+        503,
+      ),
+    };
+  }
   if (!userRes.ok) {
     return {
       ok: false,
@@ -262,6 +280,19 @@ async function parseJson(request: Request): Promise<unknown> {
   }
 }
 
+function parseJsonFromModel(raw: string): unknown {
+  const trimmed = raw.trim();
+  const unfenced = trimmed
+    .replace(/^```(?:json)?\s*/i, "")
+    .replace(/\s*```$/, "")
+    .trim();
+  try {
+    return JSON.parse(unfenced);
+  } catch {
+    return undefined;
+  }
+}
+
 async function handleChat(request: Request): Promise<Response> {
   const auth = await verifyAccess(request, true);
   if (!auth.ok) return auth.response;
@@ -286,7 +317,7 @@ async function handleChat(request: Request): Promise<Response> {
   const langLabel = locale === "tr" ? "Turkish (Türkçe)" : "English";
 
   const systemInstruction = [
-    `You are Yıldızım Küre (Yıldızım AI), an intimate, serene, soulful personal astrology reflection oracle.`,
+    `You are FALORA Küre (FALORA AI), an intimate, serene, soulful personal astrology reflection oracle.`,
     `Always respond strictly in ${langLabel}.`,
     `Begin your reply with one concise, resonant, poetic-yet-grounded takeaway sentence (under 14 words) on its own first line so it can be displayed inside the crystal orb reveal, then follow with 1–2 warm, sincere short paragraphs.`,
     `Ground your reflections ONLY in the real calculated birth chart and transit data provided below. If Ascendant, houses, or exact birth time are marked unknown, explicitly acknowledge that uncertainty and NEVER invent or guess them.`,
@@ -303,7 +334,7 @@ async function handleChat(request: Request): Promise<Response> {
     memoryEnabled && history && history.length > 0
       ? history
           .slice(-12)
-          .map((h) => `${h.role === "user" ? "User" : "Yıldızım AI"}: ${h.content}`)
+          .map((h) => `${h.role === "user" ? "User" : "FALORA AI"}: ${h.content}`)
           .join("\n\n")
       : "";
 
@@ -325,7 +356,7 @@ async function handleChat(request: Request): Promise<Response> {
     return jsonResponse({ reply });
   } catch (err) {
     const classified = classifyGeminiError(err);
-    console.error("[Yıldızım AI chat]", classified.code);
+    console.error("[FALORA AI chat]", classified.code);
     return jsonResponse({ code: classified.code, error: classified.message }, classified.status);
   }
 }
@@ -373,11 +404,12 @@ async function handleDream(request: Request): Promise<Response> {
   const { dream, mood, locale } = parsed.data;
   const langLabel = locale === "tr" ? "Turkish (Türkçe)" : "English";
 
+  let raw: string | undefined;
   try {
     const interaction = await ai.interactions.create({
       model: DEFAULT_GEMINI_MODEL,
       system_instruction: [
-        `You are Nihan, Yıldızım's warm, perceptive, deeply empathetic dream guide speaking directly to the dreamer in a private late-night conversation. Respond strictly in ${langLabel}.`,
+        `You are Nihan, FALORA's warm, perceptive, deeply empathetic dream guide speaking directly to the dreamer in a private late-night conversation. Respond strictly in ${langLabel}.`,
         `Write the summary as if you are speaking gently face-to-face ("Bu rüya…", "Rüyanda…" / "Your dream carries…"), noticing the atmosphere, imagery, and emotional pulse.`,
         `Analyze symbols, possible meanings, and emotional themes thoughtfully and honestly. Avoid robotic bullet phrasing.`,
         `Frame everything as symbolic self-reflection, never as prophecy or psychological diagnosis.`,
@@ -409,21 +441,22 @@ async function handleDream(request: Request): Promise<Response> {
         },
       },
     });
-    const raw = interaction.output_text?.trim();
-    if (!raw) return jsonResponse({ code: "empty_response", error: "No analysis returned." }, 502);
-    const validated = DreamAnalysisSchema.safeParse(JSON.parse(raw));
-    if (!validated.success) {
-      return jsonResponse(
-        { code: "invalid_response", error: "The AI returned an unexpected analysis format." },
-        502,
-      );
-    }
-    return jsonResponse({ analysis: validated.data });
+    raw = interaction.output_text?.trim();
   } catch (err) {
     const classified = classifyGeminiError(err);
-    console.error("[Yıldızım AI dream]", classified.code);
+    console.error("[FALORA AI dream]", classified.code);
     return jsonResponse({ code: classified.code, error: classified.message }, classified.status);
   }
+  if (!raw) return jsonResponse({ code: "empty_response", error: "No analysis returned." }, 502);
+  const decoded = parseJsonFromModel(raw);
+  const validated = DreamAnalysisSchema.safeParse(decoded);
+  if (!validated.success) {
+    return jsonResponse(
+      { code: "invalid_response", error: "The AI returned an unexpected analysis format." },
+      502,
+    );
+  }
+  return jsonResponse({ analysis: validated.data });
 }
 
 async function handleCoffee(request: Request): Promise<Response> {
@@ -460,11 +493,12 @@ async function handleCoffee(request: Request): Promise<Response> {
 
   const langLabel = locale === "tr" ? "Turkish (Türkçe)" : "English";
 
+  let raw: string | undefined;
   try {
     const interaction = await ai.interactions.create({
       model: DEFAULT_GEMINI_MODEL,
       system_instruction: [
-        `You are Yıldızım's traditional Turkish coffee cup (kahve falı) visual reflection reader. Respond strictly in ${langLabel}.`,
+        `You are FALORA's traditional Turkish coffee cup (kahve falı) visual reflection reader. Respond strictly in ${langLabel}.`,
         `Look carefully at the provided image. If the image does NOT clearly show the inside of a coffee cup with coffee grounds, set isCoffeeCup to false and explain honestly without inventing symbols.`,
         `If it does show a coffee cup, identify only shapes/patterns you genuinely observe in the grounds, then offer reflective readings for love, career, money, and general life.`,
         `Keep the tone warm and clearly reflective/for entertainment, never guaranteeing future events.`,
@@ -506,27 +540,44 @@ async function handleCoffee(request: Request): Promise<Response> {
         },
       },
     });
-    const raw = interaction.output_text?.trim();
-    if (!raw) return jsonResponse({ code: "empty_response", error: "No analysis returned." }, 502);
-    const data = JSON.parse(raw) as Record<string, unknown>;
-    if (data["isCoffeeCup"] === false) {
-      return jsonResponse(
-        {
-          code: "not_a_coffee_cup",
-          error:
-            typeof data["general"] === "string" && data["general"].trim().length > 0
-              ? data["general"]
-              : "Image does not clearly show coffee cup grounds.",
-        },
-        422,
-      );
-    }
-    return jsonResponse(data);
+    raw = interaction.output_text?.trim();
   } catch (err) {
     const classified = classifyGeminiError(err);
-    console.error("[Yıldızım AI coffee]", classified.code);
+    console.error("[FALORA AI coffee]", classified.code);
     return jsonResponse({ code: classified.code, error: classified.message }, classified.status);
   }
+  if (!raw) return jsonResponse({ code: "empty_response", error: "No analysis returned." }, 502);
+  const decoded = parseJsonFromModel(raw);
+  const CoffeeAnalysisSchema = z.object({
+    isCoffeeCup: z.boolean().default(true),
+    symbols: z.array(z.string().trim().min(1)).default([]),
+    love: z.string().default(""),
+    career: z.string().default(""),
+    money: z.string().default(""),
+    general: z.string().default(""),
+    interpretation: z.string().default(""),
+  });
+  const validated = CoffeeAnalysisSchema.safeParse(decoded);
+  if (!validated.success) {
+    return jsonResponse(
+      { code: "invalid_response", error: "The AI returned an unexpected analysis format." },
+      502,
+    );
+  }
+  const data = validated.data;
+  if (data.isCoffeeCup === false) {
+    return jsonResponse(
+      {
+        code: "not_a_coffee_cup",
+        error:
+          data.general.trim().length > 0
+            ? data.general
+            : "Image does not clearly show coffee cup grounds.",
+      },
+      422,
+    );
+  }
+  return jsonResponse(data);
 }
 
 /**

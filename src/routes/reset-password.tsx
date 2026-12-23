@@ -12,11 +12,11 @@ import { errorCode, getServices } from "@/lib/services";
 export const Route = createFileRoute("/reset-password")({
   head: () => ({
     meta: [
-      { title: "Yeni şifre belirle — Yıldızım" },
-      { name: "description", content: "Yıldızım hesabın için yeni bir şifre belirle." },
+      { title: "Yeni şifre belirle — FALORA" },
+      { name: "description", content: "FALORA hesabın için yeni bir şifre belirle." },
       { name: "robots", content: "noindex" },
-      { property: "og:title", content: "Yeni şifre belirle — Yıldızım" },
-      { property: "og:description", content: "Yıldızım hesabın için yeni bir şifre belirle." },
+      { property: "og:title", content: "Yeni şifre belirle — FALORA" },
+      { property: "og:description", content: "FALORA hesabın için yeni bir şifre belirle." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],

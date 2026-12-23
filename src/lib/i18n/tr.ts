@@ -1,6 +1,6 @@
 export const tr = {
   common: {
-    appName: "Yıldızım",
+    appName: "FALORA",
     tagline: "Gökyüzünün sana fısıldadıkları",
     continue: "Devam et",
     back: "Geri",
@@ -62,13 +62,13 @@ export const tr = {
   nav: {
     home: "Ana Sayfa",
     sky: "Gökyüzü",
-    ai: "Yıldızım AI",
+    ai: "FALORA AI",
     journal: "Günlük",
     history: "Geçmiş",
     profile: "Profil",
   },
   welcome: {
-    eyebrow: "Astroloji · Yıldızım AI · Tarot · Rüya",
+    eyebrow: "Astroloji · FALORA AI · Tarot · Rüya",
     headline: "Kendi gökyüzünü keşfet",
     sub: "Gerçek astronomik doğum haritası, günlük transitler, kişisel AI asistanı, tarot, kahve falı ve ruh hali günlüğü.",
     points: [
@@ -136,7 +136,7 @@ export const tr = {
     sections: [
       {
         h: "Hangi verileri işliyoruz?",
-        p: "E-posta adresin, görünen adın, doğum tarihin, (biliyorsan) doğum saatin, doğum yerin ve koordinatların, dil ve bildirim tercihlerin; yazdığın rüyalar, günlük notların, ruh hali seçimlerin, tarot açılımların, Yıldızım AI sohbetlerin ve yüklediğin fincan fotoğrafları.",
+        p: "E-posta adresin, görünen adın, doğum tarihin, (biliyorsan) doğum saatin, doğum yerin ve koordinatların, dil ve bildirim tercihlerin; yazdığın rüyalar, günlük notların, ruh hali seçimlerin, tarot açılımların, FALORA AI sohbetlerin ve yüklediğin fincan fotoğrafları.",
       },
       {
         h: "Neden işliyoruz?",
@@ -214,11 +214,11 @@ export const tr = {
     explore: "Keşfet",
     seeAll: "Tümünü gör",
     periodShortcut: "Günlük, haftalık & aylık",
-    aiBannerTitle: "Yıldızım AI ile konuş",
+    aiBannerTitle: "FALORA AI ile konuş",
     aiBannerBody: "Doğum haritanı ve güncel transitleri sor.",
   },
   features: {
-    ai: { name: "Yıldızım AI", desc: "Kişisel astroloji asistanı" },
+    ai: { name: "FALORA AI", desc: "Kişisel astroloji asistanı" },
     chart: { name: "Doğum Haritası", desc: "Gezegenler, evler, açılar & transitler" },
     journal: { name: "Günlük & Ruh Hali", desc: "Duygularını ve notlarını takip et" },
     coffee: { name: "Kahve Falı", desc: "Fincan fotoğrafı AI analizi" },
@@ -276,7 +276,7 @@ export const tr = {
     unlockDetailed: "Ayrıntılı analiz ve transit yorumları Premium ile açılır.",
   },
   ai: {
-    title: "Yıldızım AI",
+    title: "FALORA AI",
     subtitle: "Gerçek doğum haritan ve güncel transitlerinle kişisel sohbet alanı.",
     placeholder: "Aşk, kariyer, bugünkü enerjin ya da haritan hakkında sor…",
     send: "Gönder",
@@ -298,14 +298,14 @@ export const tr = {
       "Doğum haritamdaki baskın element bana ne anlatıyor?",
     ],
     disclaimerShort: "Yanıtlar kendini keşfetme amaçlıdır; kesin gelecek tahmini değildir.",
-    keyMissingTitle: "Yıldızım AI henüz etkin değil",
+    keyMissingTitle: "FALORA AI henüz etkin değil",
     keyMissingBody:
       "Sunucuda GEMINI_API_KEY tanımlı olmadığı için yanıt üretilemiyor. Sahte sohbet yanıtı oluşturulmaz.",
     groundedBadge: "Gerçek harita bağlı",
     noChartNote: "Kişisel analiz için doğum tarihini profiline ekleyebilirsin.",
     modeOracle: "Küre",
     modeChat: "Sohbet",
-    oracleTitle: "Yıldızım Küre",
+    oracleTitle: "FALORA Küre",
     oracleInvite: "Aklındaki soruyu küreye fısılda",
     oracleHint: "Doğum haritan ve gökyüzünün bugünkü ritmiyle sakin bir yanıt al.",
     oracleAsk: "Küreye sor",
@@ -315,7 +315,7 @@ export const tr = {
     oracleAskAnother: "Başka soru sor",
     oracleSeeThread: "Sohbet akışını gör",
     oracleListening: "Küre gökyüzünü dinliyor…",
-    assistantName: "Yıldızım Küre",
+    assistantName: "FALORA Küre",
   },
   coffee: {
     title: "Kahve Falı",
@@ -592,7 +592,7 @@ export const tr = {
     privacy: "Gizlilik ve veri yönetimi",
     personalization: "Doğum bilgilerimle kişiselleştir",
     personalizationDesc: "Kapalıyken ana sayfa genel içerik gösterir.",
-    aiMemory: "Yıldızım AI sohbet hafızası",
+    aiMemory: "FALORA AI sohbet hafızası",
     aiMemoryDesc: "Kapalıyken her sohbet mesajı tek başına yanıtlanır.",
     analytics: "Anonim kullanım istatistikleri",
     analyticsDesc: "Şu an hiçbir reklam ya da izleme verisi toplanmıyor.",
@@ -624,8 +624,8 @@ export const tr = {
     backendSupabase: "Arka uç: Supabase bağlı",
   },
   premium: {
-    title: "Yıldızım Premium",
-    subtitle: "Yıldızım AI, derin doğum haritası ve gelişmiş analizler.",
+    title: "FALORA Premium",
+    subtitle: "FALORA AI, derin doğum haritası ve gelişmiş analizler.",
     statusFree: "Şu an ücretsiz plandasın",
     statusPremium: "Premium üyeliğin etkin",
     expires: (date: string) => `Yenileme / bitiş: ${date}`,
@@ -634,7 +634,7 @@ export const tr = {
       { label: "Günlük burç ve gökyüzü özeti", free: "✓", premium: "✓" },
       { label: "Temel doğum haritası", free: "✓", premium: "✓" },
       { label: "Ayrıntılı harita & transit analizi", free: "—", premium: "✓" },
-      { label: "Yıldızım AI sohbet asistanı", free: "—", premium: "✓" },
+      { label: "FALORA AI sohbet asistanı", free: "—", premium: "✓" },
       { label: "Tek kart tarot", free: "✓", premium: "✓" },
       { label: "Üç kart tarot açılımı", free: "—", premium: "✓" },
       { label: "Rüya yorumu", free: "Günde 1", premium: "Sınırsız" },
@@ -691,12 +691,11 @@ export const tr = {
   },
   pwa: {
     rowTitle: "Ana ekrana ekle",
-    rowDesc: "Yıldızım'ı telefonuna veya bilgisayarına uygulama gibi kur.",
+    rowDesc: "FALORA'yı telefonuna veya bilgisayarına uygulama gibi kur.",
     install: "Yükle",
     installIos: "iPhone'a ekle",
     iosTitle: "iPhone / iPad'e yükle",
-    iosBody:
-      "Yıldızım'ı tam ekran uygulama olarak açmak için Safari'den ana ekrana ekleyebilirsin.",
+    iosBody: "FALORA'yı tam ekran uygulama olarak açmak için Safari'den ana ekrana ekleyebilirsin.",
     iosStep1: "Safari alt çubuğundaki Paylaş düğmesine dokun.",
     iosStep2: 'Aşağı kaydırıp "Ana Ekrana Ekle" seçeneğine dokun.',
     iosStep3: 'Sağ üstteki "Ekle" ile onayla.',

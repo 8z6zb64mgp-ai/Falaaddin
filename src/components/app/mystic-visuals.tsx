@@ -67,7 +67,7 @@ export function NebulaBackdrop({
 }
 
 /**
- * Luminous celestial crystal sphere emblem for Yıldızım AI ("Küre").
+ * Luminous celestial crystal sphere emblem for FALORA AI ("Küre").
  */
 export function OracleOrb({
   size = "md",
@@ -163,7 +163,7 @@ export function OracleOrb({
 }
 
 /**
- * Original bespoke SVG portrait avatar for Nihan, Yıldızım's calm dream guide.
+ * Original bespoke SVG portrait avatar for Nihan, FALORA's calm dream guide.
  * Styled in the app's midnight-purple and antique-gold celestial palette.
  */
 export function DreamGuideAvatar({

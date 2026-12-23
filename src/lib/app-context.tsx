@@ -22,8 +22,8 @@ import {
   type Session,
 } from "@/lib/types";
 
-const CONSENT_KEY = "yildizim.pendingConsent";
-const GUEST_KEY = "yildizim.guest";
+const CONSENT_KEY = "falora.pendingConsent";
+const GUEST_KEY = "falora.guest";
 /** Guest demo identity. It exists only on this device and never reaches a backend. */
 const GUEST_SESSION: Session = { userId: "guest-demo", email: "" };
 

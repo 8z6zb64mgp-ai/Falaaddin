@@ -362,8 +362,11 @@ function DreamPage() {
                 {result.reflectionQuestions.length > 0 ? (
                   <div className="space-y-2 border-t border-gold/15 pt-3">
                     <p className="text-xs font-medium text-gold">{t.dream.guideQuestionsIntro}</p>
-                    {result.reflectionQuestions.map((q) => (
-                      <p key={q} className="font-display text-lg leading-snug text-gold-soft">
+                    {result.reflectionQuestions.map((q, idx) => (
+                      <p
+                        key={`${q}-${idx}`}
+                        className="font-display text-lg leading-snug text-gold-soft"
+                      >
                         “{q}”
                       </p>
                     ))}

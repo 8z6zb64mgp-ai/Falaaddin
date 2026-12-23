@@ -1,4 +1,4 @@
-# Yıldızım
+# FALORA
 
 Bilingual (Turkish default / English) astrology, coffee fortune, tarot and dream
 reflection app. Mobile-first web app built with React, TypeScript, Tailwind CSS v4,
@@ -9,22 +9,21 @@ shadcn/ui and TanStack Start.
 
 ## Current state (read this first)
 
-| Area                                                             | State                                                                                                              |
-| ---------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
-| Screens, navigation, TR/EN                                       | Working                                                                                                            |
-| Backend                                                          | **Demo mode**: data stays in the browser. The Supabase adapter is written but has never run against a real project |
-| Database schema, RLS, storage bucket                             | **Proposed only** in `docs/supabase-schema.sql`. Not applied, not verified                                         |
-| Sun sign                                                         | Calendar-date lookup (flagged near sign boundaries)                                                                |
-| Moon phase                                                       | Approximate, from the mean lunar cycle (±1 day)                                                                    |
-| Moon sign, ascendant, planets, houses, aspects, retrograde dates | **Not calculated.** Shown as pending/unavailable until a verified ephemeris service is integrated                  |
-| Daily / weekly / monthly texts                                   | Sample editorial copy, labelled "Example content" in the UI                                                        |
-| Tarot                                                            | 22 Major Arcana, real random draw, traditional meanings                                                            |
-| Dream reading                                                    | Built-in symbol dictionary. No AI                                                                                  |
-| Coffee fortune                                                   | Photo pick, validation, preview, upload path. **No image analysis**: nothing is ever "detected"                    |
-| Premium                                                          | Gating rules + paywall UI. **No purchase is possible**; no payment code exists                                     |
-| Push notifications                                               | Preferences are saved; nothing is sent                                                                             |
-| Admin                                                            | Role-gated placeholder; no editing tools                                                                           |
-| Native iOS/Android packages                                      | **Not built**                                                                                                      |
+| Area                                                | State                                                                                                                                  |
+| --------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| Screens, navigation, TR/EN                          | Working                                                                                                                                |
+| Backend                                             | **Demo mode** unless Supabase env vars are set (`VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY`). Supabase adapter is implemented |
+| Database schema, RLS, storage bucket                | **Proposed** in `docs/supabase-schema.sql` (includes `updated_at` triggers and RLS policies). Not yet applied to a live project        |
+| Birth chart, moon sign, ascendant, houses, transits | Calculated with real ephemeris (`astronomy-engine`) and historical IANA DST offsets                                                    |
+| Daily / weekly / monthly texts                      | Editorial content from `editorial_content` when published; otherwise sample copy labelled "Example content"                            |
+| Tarot                                               | 22 Major Arcana, real random draw, traditional meanings                                                                                |
+| Dream reading                                       | Server-side Gemini analysis (`/api/ai/dream`) with built-in symbol dictionary fallback when `GEMINI_API_KEY` is unset                  |
+| Coffee fortune                                      | Server-side Gemini vision analysis (`/api/ai/coffee`) with coffee-cup check + private Storage upload                                   |
+| FALORA AI                                           | Server-side Gemini chat/oracle (`/api/ai/chat`) grounded in the real chart when personalization is enabled                             |
+| Premium                                             | Gating rules + paywall UI. **No purchase is possible**; store receipt verification is not wired yet                                    |
+| Push notifications                                  | Preferences and browser test notification work; background push sender is not configured                                               |
+| Admin                                               | Role-gated editorial CRUD panel (`/admin`) via `Services`                                                                              |
+| Native iOS/Android packages                         | **Not built**                                                                                                                          |
 
 ## Guest demo
 
@@ -36,9 +35,9 @@ opened without a session also open the demo, until the visitor exits it to sign 
 ## Run
 
 ```sh
-bun install
-bun run dev        # http://localhost:8080
-bunx vitest run    # rule tests (chart honesty, gating, sign lookup)
+npm install
+npm run dev        # http://localhost:3000
+npm test           # rule & routing tests
 ```
 
 ## Architecture
@@ -90,7 +89,7 @@ The UI is client-rendered and uses safe-area insets, so it is ready to be wrappe
 - Capacitor needs a **static web bundle**. This project is server-rendered by default, so a
   static/SPA build target must be added first (all screens already work without server code).
 - Then: `@capacitor/core`, `@capacitor/cli`, `@capacitor/ios`, `@capacitor/android`,
-  `npx cap init` (app id e.g. `com.<company>.yildizim`), `npx cap add ios|android`, `npx cap sync`.
+  `npx cap init` (app id e.g. `com.<company>.falora`), `npx cap add ios|android`, `npx cap sync`.
 - Prerequisites: macOS + Xcode + CocoaPods for iOS; Android Studio + JDK 17 for Android.
 - Accounts: Apple Developer Program (paid, yearly) and Google Play Console (one-time fee),
   with banking/tax agreements completed before subscriptions can be sold.

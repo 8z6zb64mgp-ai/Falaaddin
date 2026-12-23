@@ -1,8 +1,8 @@
-// Yıldızım minimal service worker.
+// FALORA minimal service worker.
 // Caches brand assets and manifest for fast repeat loads while keeping API calls
 // and authenticated data strictly network-only.
 
-const CACHE_NAME = "yildizim-static-v2";
+const CACHE_NAME = "falora-static-v1";
 const PRECACHE_URLS = [
   "/",
   "/manifest.json",

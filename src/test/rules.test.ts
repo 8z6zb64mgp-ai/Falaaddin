@@ -191,7 +191,7 @@ describe("shareable story cards", () => {
   it("formats honest captions including unknown birth time", async () => {
     const { buildShareCaption } = await import("@/lib/share/story-card");
     const labels = {
-      brandName: "Yıldızım",
+      brandName: "FALORA",
       tagline: "Gökyüzünün sana fısıldadıkları",
       bigThreeLabel: "Üç Temel Nokta",
       sunLabel: "Güneş",

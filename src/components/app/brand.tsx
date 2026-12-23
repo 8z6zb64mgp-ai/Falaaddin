@@ -39,7 +39,7 @@ export function Wordmark({ className }: { className?: string }) {
         className,
       )}
     >
-      Yıldızım
+      FALORA
     </span>
   );
 }

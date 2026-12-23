@@ -42,6 +42,7 @@ function BirthProfile() {
   const [lon, setLon] = useState(profile?.birthLon != null ? String(profile.birthLon) : "");
   const [tz, setTz] = useState(profile?.birthTz != null ? String(profile.birthTz) : "");
   const [showManual, setShowManual] = useState(false);
+  const [coordsManual, setCoordsManual] = useState(false);
   const [showSuggestions, setShowSuggestions] = useState(false);
   const [errors, setErrors] = useState<Errors>({});
   const [busy, setBusy] = useState(false);
@@ -82,6 +83,7 @@ function BirthProfile() {
     setLat(String(item.lat));
     setLon(String(item.lon));
     setTz(String(item.tz));
+    setCoordsManual(false);
     setShowSuggestions(false);
   };
 
@@ -210,13 +212,20 @@ function BirthProfile() {
                 onFocus={() => setShowSuggestions(true)}
                 onBlur={() => window.setTimeout(() => setShowSuggestions(false), 180)}
                 onChange={(e) => {
-                  setCity(e.target.value);
+                  const nextCity = e.target.value;
+                  setCity(nextCity);
                   setShowSuggestions(true);
-                  const auto = findCityCoord(e.target.value, country);
-                  if (auto) {
-                    setLat(String(auto.lat));
-                    setLon(String(auto.lon));
-                    setTz(String(auto.tz));
+                  if (!coordsManual) {
+                    const auto = findCityCoord(nextCity, country);
+                    if (auto) {
+                      setLat(String(auto.lat));
+                      setLon(String(auto.lon));
+                      setTz(String(auto.tz));
+                    } else {
+                      setLat("");
+                      setLon("");
+                      setTz("");
+                    }
                   }
                 }}
                 aria-invalid={!!errors.city}
@@ -252,7 +261,22 @@ function BirthProfile() {
                 maxLength={80}
                 autoComplete="country-name"
                 value={country}
-                onChange={(e) => setCountry(e.target.value)}
+                onChange={(e) => {
+                  const nextCountry = e.target.value;
+                  setCountry(nextCountry);
+                  if (!coordsManual) {
+                    const auto = findCityCoord(city, nextCountry);
+                    if (auto) {
+                      setLat(String(auto.lat));
+                      setLon(String(auto.lon));
+                      setTz(String(auto.tz));
+                    } else {
+                      setLat("");
+                      setLon("");
+                      setTz("");
+                    }
+                  }
+                }}
                 aria-invalid={!!errors.country}
                 className={`mt-2 ${fieldClass}`}
               />
@@ -294,7 +318,10 @@ function BirthProfile() {
                     min="-90"
                     max="90"
                     value={lat}
-                    onChange={(e) => setLat(e.target.value)}
+                    onChange={(e) => {
+                      setCoordsManual(true);
+                      setLat(e.target.value);
+                    }}
                     className="mt-1 h-10 bg-background/60 text-sm tabular-nums"
                   />
                 </div>
@@ -309,7 +336,10 @@ function BirthProfile() {
                     min="-180"
                     max="180"
                     value={lon}
-                    onChange={(e) => setLon(e.target.value)}
+                    onChange={(e) => {
+                      setCoordsManual(true);
+                      setLon(e.target.value);
+                    }}
                     className="mt-1 h-10 bg-background/60 text-sm tabular-nums"
                   />
                 </div>
@@ -324,7 +354,10 @@ function BirthProfile() {
                     min="-12"
                     max="14"
                     value={tz}
-                    onChange={(e) => setTz(e.target.value)}
+                    onChange={(e) => {
+                      setCoordsManual(true);
+                      setTz(e.target.value);
+                    }}
                     className="mt-1 h-10 bg-background/60 text-sm tabular-nums"
                   />
                 </div>

@@ -12,7 +12,7 @@ import { en } from "./en";
 import { tr, type Dict } from "./tr";
 
 const DICTS: Record<Locale, Dict> = { tr, en };
-const STORAGE_KEY = "yildizim.locale";
+const STORAGE_KEY = "falora.locale";
 
 interface I18nValue {
   locale: Locale;
@@ -68,6 +68,7 @@ export function I18nProvider({ children }: { children: ReactNode }) {
         } else {
           resolved = date;
         }
+        if (Number.isNaN(resolved.getTime())) return typeof date === "string" ? date : "";
         return new Intl.DateTimeFormat(
           tag,
           options ?? { day: "numeric", month: "long", year: "numeric" },

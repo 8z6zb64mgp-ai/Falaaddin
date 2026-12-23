@@ -100,7 +100,7 @@ export function StoryShareSheet({
     [caption],
   );
 
-  const filename = useMemo(() => `yildizim-${format}-${data.kind}.png`, [format, data.kind]);
+  const filename = useMemo(() => `falora-${format}-${data.kind}.png`, [format, data.kind]);
 
   // Detect Web Share API file support client-side only (SSR-safe)
   useEffect(() => {

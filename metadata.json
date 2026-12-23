@@ -1,5 +1,5 @@
 {
-  "name": "Yıldızım",
-  "description": "Bilingual (Turkish/English) astrology, real ephemeris birth chart, Yıldızım AI assistant, tarot, dream reading, coffee fortune and mood journal app.",
+  "name": "FALORA",
+  "description": "Bilingual (Turkish/English) astrology, real ephemeris birth chart, FALORA AI assistant, tarot, dream reading, coffee fortune and mood journal app.",
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }

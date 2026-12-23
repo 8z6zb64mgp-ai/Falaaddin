@@ -13,7 +13,7 @@
 
 - Connect the Supabase project and set `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY`, and `SUPABASE_SERVICE_ROLE_KEY`.
 - Apply `docs/supabase-schema.sql`, create the private `coffee-photos` bucket, and verify RLS with two test users.
-- Set `GEMINI_API_KEY` on the server for live Yıldızım AI, dream analysis, and coffee cup image analysis.
+- Set `GEMINI_API_KEY` on the server for live FALORA AI, dream analysis, and coffee cup image analysis.
 - Store purchases (Apple/Google) with server receipt verification — waits on developer accounts.
 - Background push notifications (Web Push / APNs / FCM) — waits on credentials.
 - Capacitor iOS/Android packaging — waits on decision to start mobile builds.

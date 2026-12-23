@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { Crown } from "lucide-react";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { toast } from "sonner";
 import { StarMark } from "@/components/app/brand";
 import { ShareStoryButton } from "@/components/app/story-share-sheet";
@@ -32,7 +32,7 @@ function TarotPage() {
   const [topic, setTopic] = useState<Topic>("general");
   const [drawn, setDrawn] = useState<DrawnCard[] | null>(null);
   const access = checkAccess(spread === 1 ? "tarot_one_card" : "tarot_three_cards", premium);
-  const sun = calculateNatalChart(profile)?.sun ?? null;
+  const sun = useMemo(() => calculateNatalChart(profile)?.sun ?? null, [profile]);
   const recentTarot = (readings.data ?? []).filter((r) => r.type === "tarot").slice(0, 5);
 
   const positionLabel = (i: number, count: number) =>

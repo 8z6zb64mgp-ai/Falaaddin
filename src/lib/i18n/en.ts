@@ -2,7 +2,7 @@ import type { Dict } from "./tr";
 
 export const en: Dict = {
   common: {
-    appName: "Yıldızım",
+    appName: "FALORA",
     tagline: "What the sky whispers to you",
     continue: "Continue",
     back: "Back",
@@ -63,13 +63,13 @@ export const en: Dict = {
   nav: {
     home: "Home",
     sky: "Sky",
-    ai: "Yıldızım AI",
+    ai: "FALORA AI",
     journal: "Journal",
     history: "History",
     profile: "Profile",
   },
   welcome: {
-    eyebrow: "Astrology · Yıldızım AI · Tarot · Dreams",
+    eyebrow: "Astrology · FALORA AI · Tarot · Dreams",
     headline: "Discover your own sky",
     sub: "Real astronomical birth chart, daily transits, personal AI assistant, tarot, coffee fortune and mood journal.",
     points: [
@@ -136,7 +136,7 @@ export const en: Dict = {
     sections: [
       {
         h: "What data do we process?",
-        p: "Your email address, display name, birth date, birth time (if known), birth place and coordinates, language and notification preferences; your dreams, journal notes, moods, tarot spreads, Yıldızım AI chats and uploaded cup photos.",
+        p: "Your email address, display name, birth date, birth time (if known), birth place and coordinates, language and notification preferences; your dreams, journal notes, moods, tarot spreads, FALORA AI chats and uploaded cup photos.",
       },
       {
         h: "Why do we process it?",
@@ -215,11 +215,11 @@ export const en: Dict = {
     explore: "Explore",
     seeAll: "See all",
     periodShortcut: "Daily, weekly & monthly",
-    aiBannerTitle: "Ask Yıldızım AI",
+    aiBannerTitle: "Ask FALORA AI",
     aiBannerBody: "Explore your birth chart and live transits.",
   },
   features: {
-    ai: { name: "Yıldızım AI", desc: "Personal astrology assistant" },
+    ai: { name: "FALORA AI", desc: "Personal astrology assistant" },
     chart: { name: "Birth Chart", desc: "Planets, houses, aspects & transits" },
     journal: { name: "Journal & Mood", desc: "Track notes and emotional rhythm" },
     coffee: { name: "Coffee Fortune", desc: "AI cup photo analysis" },
@@ -278,7 +278,7 @@ export const en: Dict = {
     unlockDetailed: "Detailed analysis and transit commentary unlock with Premium.",
   },
   ai: {
-    title: "Yıldızım AI",
+    title: "FALORA AI",
     subtitle: "Private conversation grounded in your real birth chart and current transits.",
     placeholder: "Ask about love, career, today's sky or your birth chart…",
     send: "Send",
@@ -300,14 +300,14 @@ export const en: Dict = {
       "What does my dominant element say about me?",
     ],
     disclaimerShort: "Replies are for self-reflection only, not certain future predictions.",
-    keyMissingTitle: "Yıldızım AI isn't active yet",
+    keyMissingTitle: "FALORA AI isn't active yet",
     keyMissingBody:
       "GEMINI_API_KEY is not configured on the server, so live replies cannot be generated. No fake chat responses are invented.",
     groundedBadge: "Real chart linked",
     noChartNote: "Add your birth date in your profile for personalised context.",
     modeOracle: "Orb",
     modeChat: "Chat",
-    oracleTitle: "Yıldızım Orb",
+    oracleTitle: "FALORA Orb",
     oracleInvite: "Whisper your question to the orb",
     oracleHint: "Receive a calm reflection grounded in your real chart and today's sky.",
     oracleAsk: "Ask the orb",
@@ -317,7 +317,7 @@ export const en: Dict = {
     oracleAskAnother: "Ask another question",
     oracleSeeThread: "View conversation",
     oracleListening: "Reading the sky…",
-    assistantName: "Yıldızım Orb",
+    assistantName: "FALORA Orb",
   },
   coffee: {
     title: "Coffee Fortune",
@@ -591,7 +591,7 @@ export const en: Dict = {
     privacy: "Privacy & data",
     personalization: "Personalise with my birth details",
     personalizationDesc: "When off, the home screen shows general content.",
-    aiMemory: "Yıldızım AI conversation memory",
+    aiMemory: "FALORA AI conversation memory",
     aiMemoryDesc: "When off, each message is answered without prior chat history.",
     analytics: "Anonymous usage statistics",
     analyticsDesc: "No advertising or tracking data is collected.",
@@ -623,8 +623,8 @@ export const en: Dict = {
     backendSupabase: "Backend: Supabase connected",
   },
   premium: {
-    title: "Yıldızım Premium",
-    subtitle: "Yıldızım AI, deep birth chart analysis and extended reports.",
+    title: "FALORA Premium",
+    subtitle: "FALORA AI, deep birth chart analysis and extended reports.",
     statusFree: "You're on the free plan",
     statusPremium: "Your Premium membership is active",
     expires: (date: string) => `Renews / ends: ${date}`,
@@ -633,7 +633,7 @@ export const en: Dict = {
       { label: "Daily horoscope & sky summary", free: "✓", premium: "✓" },
       { label: "Basic birth chart", free: "✓", premium: "✓" },
       { label: "Detailed chart & transit analysis", free: "—", premium: "✓" },
-      { label: "Yıldızım AI assistant chat", free: "—", premium: "✓" },
+      { label: "FALORA AI assistant chat", free: "—", premium: "✓" },
       { label: "One-card tarot", free: "✓", premium: "✓" },
       { label: "Three-card tarot spread", free: "—", premium: "✓" },
       { label: "Dream reading", free: "1 a day", premium: "Unlimited" },
@@ -691,11 +691,11 @@ export const en: Dict = {
   },
   pwa: {
     rowTitle: "Add to home screen",
-    rowDesc: "Install Yıldızım on your phone or computer like an app.",
+    rowDesc: "Install FALORA on your phone or computer like an app.",
     install: "Install",
     installIos: "Add on iPhone",
     iosTitle: "Install on iPhone / iPad",
-    iosBody: "Add Yıldızım to your Home Screen from Safari to open it full-screen.",
+    iosBody: "Add FALORA to your Home Screen from Safari to open it full-screen.",
     iosStep1: "Tap the Share button in the Safari toolbar.",
     iosStep2: 'Scroll down and tap "Add to Home Screen".',
     iosStep3: 'Confirm with "Add" in the top right corner.',

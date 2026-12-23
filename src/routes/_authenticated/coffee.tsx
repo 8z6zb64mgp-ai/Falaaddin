@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { Briefcase, Camera, Heart, ImageUp, ShieldCheck, Sparkles, Wallet } from "lucide-react";
 import { useEffect, useRef, useState, type ChangeEvent } from "react";
+import { toast } from "sonner";
 import {
   Disclaimer,
   FieldError,
@@ -112,16 +113,19 @@ function CoffeePage() {
         .filter(Boolean)
         .join("\n\n");
 
-      save.mutate({
-        type: "coffee",
-        locale,
-        title:
-          result.symbols.length > 0
-            ? `${t.coffee.readingTitle} · ${result.symbols.slice(0, 3).join(", ")}`
-            : t.coffee.readingTitle,
-        input: { mediaId: stored?.id ?? null, status: "analyzed", symbols: result.symbols },
-        resultText: formatted,
-      });
+      save.mutate(
+        {
+          type: "coffee",
+          locale,
+          title:
+            result.symbols.length > 0
+              ? `${t.coffee.readingTitle} · ${result.symbols.slice(0, 3).join(", ")}`
+              : t.coffee.readingTitle,
+          input: { mediaId: stored?.id ?? null, status: "analyzed", symbols: result.symbols },
+          resultText: formatted,
+        },
+        { onError: () => toast.error(t.common.errorGeneric) },
+      );
     } catch (err) {
       const code = errorCode(err);
       if (code === "not_configured") {

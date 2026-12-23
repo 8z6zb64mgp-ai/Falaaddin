@@ -15,7 +15,7 @@ export const Route = createFileRoute("/_authenticated/premium")({
   head: () =>
     pageHead(
       "Premium",
-      "Yıldızım Premium: ücretsiz ve premium özelliklerin karşılaştırması ve üyelik durumu.",
+      "FALORA Premium: ücretsiz ve premium özelliklerin karşılaştırması ve üyelik durumu.",
     ),
   component: PremiumPage,
 });

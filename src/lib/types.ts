@@ -26,7 +26,7 @@ export interface Profile {
   birthLon?: number | null;
   /** UTC offset in hours at birth city (e.g. +3 for Türkiye), null if unknown. */
   birthTz?: number | null;
-  /** Whether Yıldızım AI may use prior conversation messages as context. */
+  /** Whether FALORA AI may use prior conversation messages as context. */
   aiMemoryEnabled?: boolean;
   privacyConsentAt: string | null;
   entertainmentConsentAt: string | null;

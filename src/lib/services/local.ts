@@ -18,7 +18,7 @@ import {
 import { createId } from "@/lib/id";
 import { ServiceError, type CoffeeAnalysisResult, type Services } from "./types";
 
-const PREFIX = "yildizim.demo.";
+const PREFIX = "falora.demo.";
 
 function read<T>(key: string, fallback: T): T {
   try {

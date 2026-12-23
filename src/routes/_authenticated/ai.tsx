@@ -32,7 +32,7 @@ import { cn } from "@/lib/utils";
 export const Route = createFileRoute("/_authenticated/ai")({
   head: () =>
     pageHead(
-      "Yıldızım Küre",
+      "FALORA Küre",
       "Gerçek doğum haritan ve güncel transitlerinle mistik küre ve kişisel sohbet alanı.",
     ),
   component: AiChatPage,
@@ -62,7 +62,7 @@ function splitOracleReply(raw: string): { headline: string; body: string } {
 
 function AiChatPage() {
   const { t, locale, formatDate } = useI18n();
-  const { session, profile, premium, saveProfile } = useApp();
+  const { session, profile, prefs, premium, saveProfile } = useApp();
   const qc = useQueryClient();
   const access = checkAccess("ai_chat", premium);
 
@@ -103,7 +103,10 @@ function AiChatPage() {
     enabled: !!session && access.allowed,
   });
 
-  const natal = useMemo(() => calculateNatalChart(profile), [profile]);
+  const natal = useMemo(
+    () => (prefs.personalization ? calculateNatalChart(profile) : null),
+    [profile, prefs.personalization],
+  );
   const chartContext = useMemo(
     () => (natal ? serializeChartForAi(natal, locale) : undefined),
     [natal, locale],

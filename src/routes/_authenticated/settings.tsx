@@ -209,7 +209,7 @@ function SettingsPage() {
       );
       const a = document.createElement("a");
       a.href = url;
-      a.download = "yildizim-verilerim.json";
+      a.download = "falora-verilerim.json";
       document.body.appendChild(a);
       a.click();
       a.remove();

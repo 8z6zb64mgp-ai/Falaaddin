@@ -535,7 +535,7 @@ export function calculateCurrentTransits(
   return { sky, aspects };
 }
 
-/** Formats a concise real-chart summary for server-side Yıldızım AI grounding. */
+/** Formats a concise real-chart summary for server-side FALORA AI grounding. */
 export function serializeChartForAi(chart: NatalChart, locale: "tr" | "en"): string {
   const lines: string[] = [];
   const label = (l: L10n) => l[locale];

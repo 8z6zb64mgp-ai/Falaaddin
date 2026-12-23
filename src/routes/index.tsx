@@ -10,13 +10,13 @@ import { useI18n } from "@/lib/i18n";
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Yıldızım — Kendi gökyüzünü keşfet" },
+      { title: "FALORA — Kendi gökyüzünü keşfet" },
       {
         name: "description",
         content:
           "Günlük burç yorumları, kahve falı, tarot ve rüya yorumlarıyla kendine sakin bir an ayır. Türkçe ve İngilizce.",
       },
-      { property: "og:title", content: "Yıldızım — Kendi gökyüzünü keşfet" },
+      { property: "og:title", content: "FALORA — Kendi gökyüzünü keşfet" },
       {
         property: "og:description",
         content:

@@ -1,6 +1,6 @@
 /** Head tags for an in-app screen. Signed-in screens are not for search engines. */
 export function pageHead(title: string, description: string) {
-  const full = `${title} — Yıldızım`;
+  const full = `${title} — FALORA`;
   return {
     meta: [
       { title: full },
