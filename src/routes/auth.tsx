@@ -132,19 +132,23 @@ function AuthPage() {
         form:
           code === "invalid_credentials"
             ? t.auth.invalidCredentials
-            : code === "email_not_confirmed"
-              ? t.auth.emailNotConfirmed
-              : code === "email_in_use"
-                ? t.auth.emailInUse
-                : code === "weak_password"
-                  ? t.auth.weakPassword
-                  : code === "email_rate_limited"
-                    ? t.auth.emailRateLimited
-                    : code === "rate_limited"
-                      ? t.common.rateLimited
-                      : code === "offline"
-                        ? t.common.offline
-                        : t.common.errorGeneric,
+            : code === "invalid_email"
+              ? t.auth.invalidEmail
+              : code === "email_not_confirmed"
+                ? t.auth.emailNotConfirmed
+                : code === "email_in_use"
+                  ? t.auth.emailInUse
+                  : code === "weak_password"
+                    ? t.auth.weakPassword
+                    : code === "email_send_failed"
+                      ? t.auth.emailSendFailed
+                      : code === "email_rate_limited"
+                        ? t.auth.emailRateLimited
+                        : code === "rate_limited"
+                          ? t.common.rateLimited
+                          : code === "offline"
+                            ? t.common.offline
+                            : t.common.errorGeneric,
       });
     } finally {
       submittingRef.current = false;

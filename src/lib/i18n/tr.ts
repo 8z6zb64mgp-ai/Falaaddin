@@ -123,6 +123,8 @@ export const tr = {
     linkExpired: "Doğrulama bağlantısı geçersiz ya da süresi dolmuş. Lütfen tekrar dene.",
     emailRateLimited:
       "Saatlik doğrulama e-postası gönderim sınırına ulaşıldı. Biraz bekleyip tekrar dene veya mevcut hesabınla giriş yap.",
+    emailSendFailed:
+      "Doğrulama e-postası gönderilemedi. E-posta (SMTP) ayarlarını kontrol edip tekrar dene.",
     demoNote:
       "Supabase henüz bağlı değil. Bu formlar demo modunda çalışır: şifren saklanmaz ve gerçek hesap açılmaz.",
   },
@@ -423,13 +425,15 @@ export const tr = {
     guideRole: "Rüya yorumcusu",
     todayLabel: "Bugün",
     guideGreeting:
-      "Hoş geldin. Dün gece zihninde kalan o rüyayı bana dilediğin gibi anlat; birlikte sembollerinin sana ne fısıldadığına sakince bakalım.",
-    guideThinking: "Nihan rüyanın sembollerini inceliyor…",
+      "Hoş geldin. Dün gece aklında kalan o rüyayı bana içinden geldiği gibi anlat; karşılıklı oturmuş sohbet eder gibi birlikte bakalım.",
+    guideGreetingNamed: (name: string) =>
+      `Hoş geldin ${name}. Dün gece aklında kalan o rüyayı bana içinden geldiği gibi anlat; karşılıklı oturmuş sohbet eder gibi birlikte bakalım.`,
+    guideThinking: "Nihan rüyanı dikkatle okuyor…",
     guideApiMissing:
       "Şu an canlı yapay zekâ bağlantım (GEMINI_API_KEY) kapalı olduğu için rüyanı derinlemesine yorumlayamıyorum; sahte bir cevap da vermek istemem. İstersen yerleşik sembol sözlüğümden birlikte bakalım.",
     guideDictIntro:
       "Canlı bağlantım şu an kapalı olduğu için rüyanı yerleşik sembol sözlüğümden eşleştirdim. Yine de sana güzel bir ayna tutabilir:",
-    guideQuestionsIntro: "Rüyanın ardından kendine şu soruları fısıldayabilirsin:",
+    guideQuestionsIntro: "Sohbetimizi kapatırken aklında kalsın:",
     guideEmotionsLabel: "Rüyandaki baskın hisler",
     sendLabel: "Nihan'a gönder",
     moodPlaceholder: "Uyandığındaki duygu (isteğe bağlı)",
@@ -627,6 +631,7 @@ export const tr = {
     deleteConfirmBody:
       "Onayladığında hesabın ve tüm verilerin silinmeye gönderilir. Sunucu silme bağlantısı yapılandırılmışsa hesabın hemen silinir, aksi halde talebin beklemeye alınır. Mağaza aboneliğin varsa App Store ya da Google Play üzerinden ayrıca iptal etmelisin.",
     deleteConfirm: "Hesabımı sil",
+    deleting: "Siliniyor…",
     deleteRequested: (date: string) => `Silme talebin ${date} tarihinde alındı.`,
     deleteDone: "Hesabın ve tüm verilerin silindi.",
     deleteDemoNote:

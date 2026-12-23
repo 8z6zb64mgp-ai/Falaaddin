@@ -111,6 +111,7 @@ function SettingsPage() {
   const natal = calculateNatalChart(profile);
   const sun = natal?.sun ?? null;
   const [exporting, setExporting] = useState(false);
+  const [deleting, setDeleting] = useState(false);
   const [browserNotifGranted, setBrowserNotifGranted] = useState(false);
   const { isInstallable, isInstalled, isIOS } = usePWAInstall();
 
@@ -223,7 +224,8 @@ function SettingsPage() {
   };
 
   const requestDeletion = async () => {
-    if (!session) return;
+    if (!session || deleting) return;
+    setDeleting(true);
     try {
       const services = getServices();
       if (services.mode === "supabase") {
@@ -242,6 +244,8 @@ function SettingsPage() {
       await qc.invalidateQueries({ queryKey: deletionKey });
     } catch {
       toast.error(t.common.errorGeneric);
+    } finally {
+      setDeleting(false);
     }
   };
 
@@ -495,8 +499,8 @@ function SettingsPage() {
               </AlertDialogHeader>
               <AlertDialogFooter>
                 <AlertDialogCancel>{t.common.cancel}</AlertDialogCancel>
-                <AlertDialogAction onClick={requestDeletion}>
-                  {t.settings.deleteConfirm}
+                <AlertDialogAction disabled={deleting} onClick={() => void requestDeletion()}>
+                  {deleting ? t.settings.deleting : t.settings.deleteConfirm}
                 </AlertDialogAction>
               </AlertDialogFooter>
             </AlertDialogContent>

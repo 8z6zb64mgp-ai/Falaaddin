@@ -90,6 +90,7 @@ export async function callCoffeeAnalysisApi(
   file: File,
   locale: Locale,
   accessToken: string | null,
+  userName?: string,
 ): Promise<CoffeeAnalysisResult> {
   const base64 = await fileToBase64(file);
   const headers: Record<string, string> = { "Content-Type": "application/json" };
@@ -97,7 +98,12 @@ export async function callCoffeeAnalysisApi(
   const res = await fetch("/api/ai/coffee", {
     method: "POST",
     headers,
-    body: JSON.stringify({ imageBase64: base64, mimeType: file.type, locale }),
+    body: JSON.stringify({
+      imageBase64: base64,
+      mimeType: file.type,
+      locale,
+      ...(userName ? { userName } : {}),
+    }),
   });
   const payload = (await res.json().catch(() => ({}))) as Record<string, unknown>;
   if (!res.ok) {
@@ -307,8 +313,8 @@ export function createLocalServices(): Services {
     },
     coffeeAnalysis: {
       configured: true,
-      async analyze(file, locale) {
-        return callCoffeeAnalysisApi(file, locale, null);
+      async analyze(file, locale, userName) {
+        return callCoffeeAnalysisApi(file, locale, null, userName);
       },
     },
     entitlements: {

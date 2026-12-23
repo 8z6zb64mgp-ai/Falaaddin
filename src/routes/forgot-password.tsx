@@ -55,13 +55,15 @@ function ForgotPassword() {
       } else {
         setState("idle");
         setError(
-          code === "email_rate_limited"
-            ? t.auth.emailRateLimited
-            : code === "rate_limited"
-              ? t.common.rateLimited
-              : code === "offline"
-                ? t.common.offline
-                : t.common.errorGeneric,
+          code === "email_send_failed"
+            ? t.auth.emailSendFailed
+            : code === "email_rate_limited"
+              ? t.auth.emailRateLimited
+              : code === "rate_limited"
+                ? t.common.rateLimited
+                : code === "offline"
+                  ? t.common.offline
+                  : t.common.errorGeneric,
         );
       }
     }

@@ -274,9 +274,20 @@ async function verifyAccess(
   return { ok: true, userId, accessToken: token, verifiedServer: true };
 }
 
+function cleanFirstName(raw?: string): string | null {
+  if (!raw) return null;
+  const cleaned = raw
+    .replace(/[\r\n\t]+/g, " ")
+    .replace(/[^\p{L}\p{M}' -]/gu, "")
+    .trim();
+  const first = cleaned.split(/\s+/)[0]?.slice(0, 30);
+  return first && first.length > 0 ? first : null;
+}
+
 const ChatBodySchema = z.object({
   message: z.string().trim().min(1).max(2000),
   locale: z.enum(["tr", "en"]).default("tr"),
+  userName: z.string().trim().max(60).optional(),
   chartContext: z.string().max(4000).optional(),
   memoryEnabled: z.boolean().default(true),
   history: z
@@ -293,12 +304,14 @@ const ChatBodySchema = z.object({
 const DreamBodySchema = z.object({
   dream: z.string().trim().min(20).max(2500),
   mood: z.string().max(40).optional(),
+  userName: z.string().trim().max(60).optional(),
   locale: z.enum(["tr", "en"]).default("tr"),
 });
 
 const CoffeeBodySchema = z.object({
   imageBase64: z.string().min(100).max(12_000_000),
   mimeType: z.enum(["image/jpeg", "image/png", "image/webp"]),
+  userName: z.string().trim().max(60).optional(),
   locale: z.enum(["tr", "en"]).default("tr"),
 });
 
@@ -347,18 +360,23 @@ async function handleChat(request: Request): Promise<Response> {
     );
   }
 
-  const { message, locale, chartContext, memoryEnabled, history } = parsed.data;
+  const { message, locale, userName, chartContext, memoryEnabled, history } = parsed.data;
   const langLabel = locale === "tr" ? "Turkish (Türkçe)" : "English";
+  const firstName = cleanFirstName(userName);
 
   const systemInstruction = [
-    `You are FALORA Küre (FALORA AI), an intimate, serene, soulful personal astrology reflection oracle.`,
+    `You are FALORA Küre, a warm, sincere, intimate personal astrology companion speaking directly to the member as if sitting together in a quiet, heartfelt conversation — NEVER a detached lecture or robotic monologue.`,
     `Always respond strictly in ${langLabel}.`,
-    `Begin your reply with one concise, resonant, poetic-yet-grounded takeaway sentence (under 14 words) on its own first line so it can be displayed inside the crystal orb reveal, then follow with 1–2 warm, sincere short paragraphs.`,
-    `Ground your reflections ONLY in the real calculated birth chart and transit data provided below. If Ascendant, houses, or exact birth time are marked unknown, explicitly acknowledge that uncertainty and NEVER invent or guess them.`,
-    `Cover love, relationships, career, money, or personal growth with nuance and warmth, always framing interpretations as self-reflection and entertainment — never as certain future predictions, scientific facts, or medical, legal, financial, or psychological advice.`,
-    `Keep answers clear and concise (usually 110–210 words unless the user asks for detail).`,
+    firstName
+      ? `The member's name is "${firstName}". Address them warmly and naturally by name (for example starting warmly with "${firstName}," or weaving their name once naturally into your message — never repeating it mechanically).`
+      : `Speak directly and warmly in an intimate second-person voice ("sen" in Turkish / "you" in English).`,
+    `Begin your reply with one concise, heartfelt, personal takeaway sentence (under 14 words) on its own first line so it shines inside the crystal orb reveal, then follow with 2 warm, flowing, conversational short paragraphs.`,
+    `Focus on genuine, relatable, heartfelt interpretation for their real life (feelings, relationships, choices, inner peace). SKIP technical astrological jargon (degrees, orbs, house systems, aspect formulas, academic terminology) unless the user specifically asks for technical chart details — translate what the chart shows into plain, human, warm words.`,
+    `Ground your reflections ONLY in the real calculated birth chart and transit data provided below. If Ascendant, houses, or exact birth time are marked unknown, gently note that only if relevant and NEVER invent or guess them.`,
+    `Frame interpretations warmly as personal reflection and inspiration — never as certain future predictions or medical, legal, financial, or psychological advice.`,
+    `Keep answers focused, warm, and engaging (roughly 120–220 words unless the user asks for more detail).`,
     chartContext
-      ? `\n--- USER REAL BIRTH CHART & TRANSITS ---\n${chartContext}\n--- END CHART ---`
+      ? `\n--- USER REAL BIRTH CHART & TRANSITS (use as background, do not recite technically) ---\n${chartContext}\n--- END CHART ---`
       : "",
   ]
     .filter(Boolean)
@@ -435,20 +453,25 @@ async function handleDream(request: Request): Promise<Response> {
     );
   }
 
-  const { dream, mood, locale } = parsed.data;
+  const { dream, mood, userName, locale } = parsed.data;
   const langLabel = locale === "tr" ? "Turkish (Türkçe)" : "English";
+  const firstName = cleanFirstName(userName);
 
   let raw: string | undefined;
   try {
     const interaction = await ai.interactions.create({
       model: DEFAULT_GEMINI_MODEL,
       system_instruction: [
-        `You are Nihan, FALORA's warm, perceptive, deeply empathetic dream guide speaking directly to the dreamer in a private late-night conversation. Respond strictly in ${langLabel}.`,
-        `Write the summary as if you are speaking gently face-to-face ("Bu rüya…", "Rüyanda…" / "Your dream carries…"), noticing the atmosphere, imagery, and emotional pulse.`,
-        `Analyze symbols, possible meanings, and emotional themes thoughtfully and honestly. Avoid robotic bullet phrasing.`,
-        `Frame everything as symbolic self-reflection, never as prophecy or psychological diagnosis.`,
+        `You are Nihan, FALORA's deeply warm, sincere, intimate dream confidante. Speak strictly in ${langLabel}.`,
+        firstName
+          ? `The dreamer's name is "${firstName}". Address them warmly and naturally by name right from the start (e.g., "${firstName}, ..." or "Sevgili ${firstName}, ...") as a close, caring friend would over late-night tea — never over-repeating their name mechanically.`
+          : `Speak warmly and directly in an intimate second-person voice ("sen" in Turkish / "you" in English), like a caring close friend sitting across the table.`,
+        `This is an intimate conversation, NEVER a dry monologue, dictionary lecture, or clinical report. Skip all technical, psychological, or academic jargon (no "bilinçaltı mekanizması", "sembolik arketip", "psikolojik katman", "duygusal analiz" or textbook definitions).`,
+        `Put the full heart and weight of your response into the "summary" field: write 2–3 flowing, rich, deeply empathetic, conversational paragraphs (separated by blank lines \\n\\n, roughly 150–250 words total) that weave the dream's vivid moments, hidden feelings, and personal meaning together naturally as if speaking face-to-face.`,
+        `In "symbols", include only 1–3 concise key images from the dream with a brief warm line (used for sharing cards). In "emotionalThemes", include 2–3 simple, human feeling words. In "reflectionQuestions", include just 1 gentle, conversational closing question a close friend would softly ask at the end of the chat.`,
+        `Keep the tone grounded, kind, and reflective — never claiming absolute prophecy or psychological diagnosis.`,
       ].join("\n"),
-      input: `${mood ? `Reported mood on waking: ${mood}\n` : ""}Dream:\n${dream}`,
+      input: `${firstName ? `Dreamer's name: ${firstName}\n` : ""}${mood ? `Feeling on waking: ${mood}\n` : ""}Dream:\n${dream}`,
       store: false,
       response_format: {
         type: "text",
@@ -519,23 +542,28 @@ async function handleCoffee(request: Request): Promise<Response> {
     );
   }
 
-  const { imageBase64, mimeType, locale } = parsed.data;
+  const { imageBase64, mimeType, userName, locale } = parsed.data;
   const approxBytes = Math.floor((imageBase64.length * 3) / 4);
   if (approxBytes > 8 * 1024 * 1024) {
     return jsonResponse({ code: "too_large", error: "Image exceeds 8 MB limit." }, 413);
   }
 
   const langLabel = locale === "tr" ? "Turkish (Türkçe)" : "English";
+  const firstName = cleanFirstName(userName);
 
   let raw: string | undefined;
   try {
     const interaction = await ai.interactions.create({
       model: DEFAULT_GEMINI_MODEL,
       system_instruction: [
-        `You are FALORA's traditional Turkish coffee cup (kahve falı) visual reflection reader. Respond strictly in ${langLabel}.`,
-        `Look carefully at the provided image. If the image does NOT clearly show the inside of a coffee cup with coffee grounds, set isCoffeeCup to false and explain honestly without inventing symbols.`,
-        `If it does show a coffee cup, identify only shapes/patterns you genuinely observe in the grounds, then offer reflective readings for love, career, money, and general life.`,
-        `Keep the tone warm and clearly reflective/for entertainment, never guaranteeing future events.`,
+        `You are FALORA's warm, sincere, intimate Turkish coffee cup (kahve falı) reader — speaking like a perceptive, affectionate friend reading a freshly turned cup across the table. Respond strictly in ${langLabel}.`,
+        firstName
+          ? `The member's name is "${firstName}". Address them warmly and naturally by name (especially opening "interpretation" with their name, e.g. "${firstName}, fincanını açtığımda...") without repeating it mechanically.`
+          : `Speak warmly and directly in an intimate second-person voice ("sen" in Turkish / "you" in English).`,
+        `Look carefully at the provided image. If the image does NOT clearly show the inside of a coffee cup with coffee grounds, set isCoffeeCup to false and explain gently and honestly without inventing symbols.`,
+        `If it does show a coffee cup, base your reading ONLY on shapes/patterns you genuinely observe in the grounds, but skip cold or technical phrasing ("görsel analiz", "tespit edilen desenler", "telve dağılımı analizi").`,
+        `Put real warmth and heart into the reading: write "interpretation" as 2 flowing, engaging, personal paragraphs telling the story of the cup directly to the member (not a stiff monologue), and write "love", "career", "money", and "general" in the same sincere, conversational, relatable voice.`,
+        `Keep it reflective and joyful — never guaranteeing future events.`,
       ].join("\n"),
       input: [
         { type: "image", mime_type: mimeType, data: imageBase64 },
@@ -543,8 +571,8 @@ async function handleCoffee(request: Request): Promise<Response> {
           type: "text",
           text:
             locale === "tr"
-              ? "Bu fotoğraftaki kahve fincanı telvelerini incele ve yalnızca gerçekten gözlemlediğin şekil/sembolleri aşk, iş, para ve genel yaşam başlıklarıyla yorumla."
-              : "Examine the coffee grounds in this photo and interpret only the shapes/symbols you genuinely see under love, career, money, and general life.",
+              ? `${firstName ? `Üyenin adı: ${firstName}. ` : ""}Bu kahve fincanına samimi, içten bir dost sohbeti sıcaklığında bak; gerçekten gördüğün şekilleri teknik dile kaçmadan, doğrudan ona hitap ederek aşk, iş, para ve genel yaşam için yorumla.`
+              : `${firstName ? `Member's name: ${firstName}. ` : ""}Read this coffee cup warmly like a caring friend across the table; weave only the shapes you genuinely see into a heartfelt, conversational interpretation covering love, career, money, and general life.`,
         },
       ],
       store: false,
@@ -684,6 +712,7 @@ async function handleAccountDelete(request: Request): Promise<Response> {
     },
   );
   if (!deleteRes.ok) {
+    console.error("[FALORA account delete]", deleteRes.status);
     return jsonResponse({ code: "delete_failed", error: "Could not delete account." }, 502);
   }
 

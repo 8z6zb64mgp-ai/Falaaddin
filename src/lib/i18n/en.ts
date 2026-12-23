@@ -122,6 +122,8 @@ export const en: Dict = {
     linkExpired: "This verification link is invalid or has expired. Please try again.",
     emailRateLimited:
       "Hourly verification email limit reached. Please wait a bit and try again, or sign in with your existing account.",
+    emailSendFailed:
+      "Could not send the confirmation email. Please check the email (SMTP) settings and try again.",
     demoNote:
       "Supabase isn't connected yet. These forms run in demo mode: your password isn't stored and no real account is opened.",
   },
@@ -424,13 +426,15 @@ export const en: Dict = {
     guideRole: "Dream guide",
     todayLabel: "Today",
     guideGreeting:
-      "Welcome. Tell me about the dream that lingered with you last night, in whatever detail feels right — let's gently explore its symbols together.",
-    guideThinking: "Nihan is reflecting on your dream…",
+      "Welcome. Tell me about the dream that lingered with you last night in whatever way feels natural — let's talk it through together like old friends.",
+    guideGreetingNamed: (name: string) =>
+      `Welcome, ${name}. Tell me about the dream that lingered with you last night in whatever way feels natural — let's talk it through together like old friends.`,
+    guideThinking: "Nihan is reading your dream…",
     guideApiMissing:
       "My live AI connection (GEMINI_API_KEY) isn't configured right now, so I can't offer a full live reading — and I won't invent one. If you'd like, we can look through my built-in symbol dictionary together.",
     guideDictIntro:
       "Since my live connection is offline right now, I matched your dream against my built-in symbol dictionary. It can still hold a thoughtful mirror:",
-    guideQuestionsIntro: "After this dream, you might sit quietly with these questions:",
+    guideQuestionsIntro: "One gentle thought to carry with you:",
     guideEmotionsLabel: "Dominant feelings in your dream",
     sendLabel: "Send to Nihan",
     moodPlaceholder: "Feeling on waking (optional)",
@@ -627,6 +631,7 @@ export const en: Dict = {
     deleteConfirmBody:
       "When confirmed, your account and data are removed immediately if server deletion is configured, or queued as a pending request otherwise. Cancel any store subscription separately in the App Store or Google Play.",
     deleteConfirm: "Delete my account",
+    deleting: "Deleting…",
     deleteRequested: (date: string) => `Your deletion request was received on ${date}.`,
     deleteDone: "Your account and data have been deleted.",
     deleteDemoNote:

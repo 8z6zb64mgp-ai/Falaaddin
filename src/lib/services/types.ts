@@ -23,8 +23,10 @@ import type {
 export type ServiceErrorCode =
   | "not_configured"
   | "invalid_credentials"
+  | "invalid_email"
   | "email_in_use"
   | "email_not_confirmed"
+  | "email_send_failed"
   | "weak_password"
   | "offline"
   | "unauthorized"
@@ -130,7 +132,7 @@ export interface Services {
   coffeeAnalysis: {
     readonly configured: boolean;
     /** Calls server-side Gemini vision route; never invents symbols when unavailable or failed. */
-    analyze(file: File, locale: Locale): Promise<CoffeeAnalysisResult>;
+    analyze(file: File, locale: Locale, userName?: string): Promise<CoffeeAnalysisResult>;
   };
   entitlements: {
     /** Read-only for clients: rows are written by the server after receipt verification. */

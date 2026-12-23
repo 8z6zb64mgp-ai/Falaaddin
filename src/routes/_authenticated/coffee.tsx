@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { Briefcase, Camera, Heart, ImageUp, ShieldCheck, Sparkles, Wallet } from "lucide-react";
+import { Briefcase, Camera, Heart, ImageUp, Sparkles, Wallet } from "lucide-react";
 import { useEffect, useRef, useState, type ChangeEvent } from "react";
 import { toast } from "sonner";
 import {
@@ -35,7 +35,7 @@ const MIN_WIDTH = 600;
 
 function CoffeePage() {
   const { t, locale } = useI18n();
-  const { session, premium, mode, guest, backendMode } = useApp();
+  const { session, profile, premium, guest, backendMode } = useApp();
   const needsSignInForLiveAi = guest && backendMode === "supabase";
   const readings = useReadings();
   const save = useSaveReading();
@@ -45,7 +45,6 @@ function CoffeePage() {
   const [quality, setQuality] = useState<"ok" | "small" | null>(null);
   const [error, setError] = useState<string | undefined>();
   const [busy, setBusy] = useState(false);
-  const [media, setMedia] = useState<UploadedMedia | null>(null);
   const [analysis, setAnalysis] = useState<CoffeeAnalysisResult | null>(null);
   const [apiMissing, setApiMissing] = useState(false);
 
@@ -65,7 +64,6 @@ function CoffeePage() {
     if (!ALLOWED.includes(picked.type)) return setError(t.coffee.badType);
     if (picked.size > MAX_BYTES) return setError(t.coffee.tooLarge);
     setError(undefined);
-    setMedia(null);
     setAnalysis(null);
     setApiMissing(false);
     setQuality(null);
@@ -96,24 +94,26 @@ function CoffeePage() {
     let stored: UploadedMedia | null = null;
     try {
       const services = getServices();
-      const result = await services.coffeeAnalysis.analyze(file, locale);
+      const result = await services.coffeeAnalysis.analyze(
+        file,
+        locale,
+        profile?.displayName?.trim() || undefined,
+      );
       setAnalysis(result);
 
       try {
         stored = await services.media.saveCoffeePhoto(session.userId, file);
-        setMedia(stored);
         await services.media.updateStatus(session.userId, stored.id, "analyzed");
       } catch {
         // Non-fatal: keep the reading result visible even if photo storage failed.
       }
 
       const formatted = [
-        result.symbols.length > 0 ? `${t.coffee.symbolsLabel}: ${result.symbols.join(", ")}` : "",
+        result.interpretation,
         `${t.coffee.loveTitle}: ${result.love}`,
         `${t.coffee.careerTitle}: ${result.career}`,
         `${t.coffee.moneyTitle}: ${result.money}`,
         `${t.coffee.generalTitle}: ${result.general}`,
-        result.interpretation,
       ]
         .filter(Boolean)
         .join("\n\n");
@@ -159,7 +159,6 @@ function CoffeePage() {
     if (preview) URL.revokeObjectURL(preview);
     setFile(null);
     setPreview(null);
-    setMedia(null);
     setAnalysis(null);
     setApiMissing(false);
     setQuality(null);
@@ -184,23 +183,10 @@ function CoffeePage() {
               className="aspect-square w-full rounded-2xl border border-border object-cover"
             />
           ) : null}
-          {media ? (
-            <p className="flex items-start gap-2 rounded-xl border border-border bg-secondary/40 p-3 text-xs text-muted-foreground">
-              <ShieldCheck className="mt-0.5 size-4 shrink-0 text-success" aria-hidden="true" />
-              <span>{mode === "supabase" ? t.coffee.storedSecure : t.coffee.storedLocal}</span>
-            </p>
-          ) : null}
-
           <Panel className="space-y-3">
-            {analysis.symbols.length > 0 ? (
-              <>
-                <p className="text-xs font-medium text-gold">{t.coffee.symbolsLabel}</p>
-                <p className="font-display text-xl font-semibold text-foreground">
-                  {analysis.symbols.join(" · ")}
-                </p>
-              </>
-            ) : null}
-            <p className="text-sm leading-relaxed text-foreground/90">{analysis.interpretation}</p>
+            <p className="whitespace-pre-line text-[15px] leading-relaxed text-foreground/92">
+              {analysis.interpretation}
+            </p>
           </Panel>
 
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">

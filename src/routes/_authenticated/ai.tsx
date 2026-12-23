@@ -154,6 +154,7 @@ function AiChatPage() {
         body: JSON.stringify({
           message: clean,
           locale,
+          userName: profile?.displayName?.trim() || undefined,
           chartContext,
           memoryEnabled,
           history: historyPayload,

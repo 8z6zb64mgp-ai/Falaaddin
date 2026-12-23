@@ -46,7 +46,8 @@ interface DreamResult {
 
 function DreamPage() {
   const { t, pick, locale, formatDate } = useI18n();
-  const { premium, guest, backendMode } = useApp();
+  const { profile, premium, guest, backendMode } = useApp();
+  const firstName = profile?.displayName?.trim().split(/\s+/)[0] || "";
   const needsSignInForLiveAi = guest && backendMode === "supabase";
   const readings = useReadings();
   const save = useSaveReading();
@@ -122,7 +123,12 @@ function DreamPage() {
       const res = await fetch("/api/ai/dream", {
         method: "POST",
         headers,
-        body: JSON.stringify({ dream: clean, mood: cleanMood || undefined, locale }),
+        body: JSON.stringify({
+          dream: clean,
+          mood: cleanMood || undefined,
+          userName: profile?.displayName?.trim() || undefined,
+          locale,
+        }),
       });
       const payload = (await res.json().catch(() => ({}))) as {
         code?: string;
@@ -183,15 +189,11 @@ function DreamPage() {
       };
       setResult(dreamResult);
       const body = [
-        ...(dreamResult.summary ? [dreamResult.summary, ""] : []),
-        ...dreamResult.symbols.map((s) => `${s.name}: ${s.meaning}`),
-        ...(dreamResult.emotionalThemes.length
-          ? ["", `${t.dream.emotions}: ${dreamResult.emotionalThemes.join(", ")}`]
-          : []),
-        "",
-        `${t.dream.questions}:`,
-        ...dreamResult.reflectionQuestions.map((q) => `• ${q}`),
-      ].join("\n");
+        ...(dreamResult.summary ? [dreamResult.summary] : []),
+        ...(dreamResult.reflectionQuestions[0] ? ["", dreamResult.reflectionQuestions[0]] : []),
+      ]
+        .join("\n")
+        .trim();
       save.mutate(
         {
           type: "dream",
@@ -268,7 +270,7 @@ function DreamPage() {
               <span className="text-xs font-semibold text-gold-soft">{t.dream.guideName}</span>
             </div>
             <p className="pl-10 text-[15px] leading-relaxed text-foreground/90">
-              {t.dream.guideGreeting}
+              {firstName ? t.dream.guideGreetingNamed(firstName) : t.dream.guideGreeting}
             </p>
           </div>
 
@@ -332,47 +334,59 @@ function DreamPage() {
               </div>
 
               <div className="space-y-4 pl-10 text-[15px] leading-relaxed text-foreground/92">
-                {result.source === "dictionary" ? (
-                  <p className="text-foreground/85">{t.dream.guideDictIntro}</p>
-                ) : result.summary ? (
-                  <p>{result.summary}</p>
-                ) : null}
+                {result.source === "ai" ? (
+                  <>
+                    {result.summary ? (
+                      <p className="whitespace-pre-line">{result.summary}</p>
+                    ) : null}
 
-                {result.symbols.length === 0 ? (
-                  <p className="text-muted-foreground">{t.dream.noThemes}</p>
+                    {result.reflectionQuestions[0] ? (
+                      <div className="space-y-1.5 border-t border-gold/15 pt-3">
+                        <p className="text-xs font-medium text-gold">
+                          {t.dream.guideQuestionsIntro}
+                        </p>
+                        <p className="font-display text-lg leading-snug text-gold-soft">
+                          “{result.reflectionQuestions[0]}”
+                        </p>
+                      </div>
+                    ) : null}
+                  </>
                 ) : (
-                  <div className="space-y-3">
-                    {result.symbols.map((s, idx) => (
-                      <p key={`${s.name}-${idx}`}>
-                        <span className="font-display text-lg font-semibold text-gold-soft">
-                          {s.name}:
-                        </span>{" "}
-                        {s.meaning}
-                      </p>
-                    ))}
-                  </div>
+                  <>
+                    <p className="text-foreground/85">{t.dream.guideDictIntro}</p>
+
+                    {result.symbols.length === 0 ? (
+                      <p className="text-muted-foreground">{t.dream.noThemes}</p>
+                    ) : (
+                      <div className="space-y-3">
+                        {result.symbols.map((s, idx) => (
+                          <p key={`${s.name}-${idx}`}>
+                            <span className="font-display text-lg font-semibold text-gold-soft">
+                              {s.name}:
+                            </span>{" "}
+                            {s.meaning}
+                          </p>
+                        ))}
+                      </div>
+                    )}
+
+                    {result.reflectionQuestions.length > 0 ? (
+                      <div className="space-y-2 border-t border-gold/15 pt-3">
+                        <p className="text-xs font-medium text-gold">
+                          {t.dream.guideQuestionsIntro}
+                        </p>
+                        {result.reflectionQuestions.map((q, idx) => (
+                          <p
+                            key={`${q}-${idx}`}
+                            className="font-display text-lg leading-snug text-gold-soft"
+                          >
+                            “{q}”
+                          </p>
+                        ))}
+                      </div>
+                    ) : null}
+                  </>
                 )}
-
-                {result.emotionalThemes.length > 0 ? (
-                  <p className="text-sm text-foreground/85">
-                    <span className="font-medium text-gold">{t.dream.guideEmotionsLabel}: </span>
-                    {result.emotionalThemes.join(" · ")}
-                  </p>
-                ) : null}
-
-                {result.reflectionQuestions.length > 0 ? (
-                  <div className="space-y-2 border-t border-gold/15 pt-3">
-                    <p className="text-xs font-medium text-gold">{t.dream.guideQuestionsIntro}</p>
-                    {result.reflectionQuestions.map((q, idx) => (
-                      <p
-                        key={`${q}-${idx}`}
-                        className="font-display text-lg leading-snug text-gold-soft"
-                      >
-                        “{q}”
-                      </p>
-                    ))}
-                  </div>
-                ) : null}
 
                 <div className="flex flex-wrap items-center gap-2.5 pt-2">
                   <ShareStoryButton

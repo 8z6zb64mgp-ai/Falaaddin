@@ -55,6 +55,12 @@ function fail(
 ): never {
   if (typeof navigator !== "undefined" && !navigator.onLine) throw new ServiceError("offline");
   const message = error?.message ?? "";
+  if (
+    error?.code === "email_address_invalid" ||
+    /email address .* is invalid|unable to validate email/i.test(message)
+  ) {
+    throw new ServiceError("invalid_email", message);
+  }
   if (/invalid login credentials/i.test(message)) throw new ServiceError("invalid_credentials");
   if (/email not confirmed/i.test(message)) throw new ServiceError("email_not_confirmed");
   if (/already registered|already exists/i.test(message)) throw new ServiceError("email_in_use");
@@ -66,11 +72,15 @@ function fail(
   ) {
     throw new ServiceError("email_rate_limited", message);
   }
+  if (/error sending confirmation|error sending.*e?mail|smtp/i.test(message)) {
+    throw new ServiceError("email_send_failed", message);
+  }
   if (error?.status === 429 || /rate limit|too many requests/i.test(message))
     throw new ServiceError("rate_limited", message);
   if (error?.status === 401) throw new ServiceError("unauthorized", message);
   if (error?.code === "42501" || error?.status === 403)
     throw new ServiceError("forbidden", message);
+  console.error("[FALORA supabase]", error?.status, error?.code, message);
   throw new ServiceError("unknown", message);
 }
 
@@ -491,9 +501,9 @@ export function createSupabaseServices(config: SupabaseConfig): Services {
     },
     coffeeAnalysis: {
       configured: true,
-      async analyze(file, userLocale) {
+      async analyze(file, userLocale, userName) {
         const token = await getAccessToken();
-        return callCoffeeAnalysisApi(file, userLocale, token);
+        return callCoffeeAnalysisApi(file, userLocale, token, userName);
       },
     },
     entitlements: {
