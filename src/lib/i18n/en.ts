@@ -117,6 +117,9 @@ export const en: Dict = {
     invalidCredentials: "Wrong email or password.",
     emailInUse: "An account with this email already exists.",
     emailNotConfirmed: "Please confirm your email using the link we sent before signing in.",
+    emailVerifiedTitle: "Email confirmed",
+    emailVerifiedBody: "You're all set! You can sign in now or continue to the app.",
+    linkExpired: "This verification link is invalid or has expired. Please try again.",
     demoNote:
       "Supabase isn't connected yet. These forms run in demo mode: your password isn't stored and no real account is opened.",
   },

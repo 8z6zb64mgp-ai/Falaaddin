@@ -24,7 +24,7 @@ import {
   type Reading,
   type Session,
 } from "@/lib/types";
-import { COFFEE_BUCKET, type SupabaseConfig } from "./config";
+import { COFFEE_BUCKET, getAppOrigin, type SupabaseConfig } from "./config";
 import { callCoffeeAnalysisApi } from "./local";
 import { ServiceError, type Services } from "./types";
 
@@ -173,7 +173,10 @@ export function createSupabaseServices(config: SupabaseConfig): Services {
         const { data, error } = await client.auth.signUp({
           email,
           password,
-          options: { emailRedirectTo: window.location.origin, data: { locale: userLocale } },
+          options: {
+            emailRedirectTo: `${getAppOrigin()}/auth?verified=1`,
+            data: { locale: userLocale },
+          },
         });
         if (error) fail(error);
         const session = data.session ? toSession(data.session.user) : null;
@@ -192,7 +195,7 @@ export function createSupabaseServices(config: SupabaseConfig): Services {
       },
       async requestPasswordReset(email) {
         const { error } = await client.auth.resetPasswordForEmail(email, {
-          redirectTo: `${window.location.origin}/reset-password`,
+          redirectTo: `${getAppOrigin()}/reset-password`,
         });
         if (error) fail(error);
       },

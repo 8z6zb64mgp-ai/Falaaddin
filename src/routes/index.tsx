@@ -1,6 +1,7 @@
-import { createFileRoute, Link, Navigate } from "@tanstack/react-router";
+import { createFileRoute, Link, Navigate, useNavigate } from "@tanstack/react-router";
 import { Compass, EyeOff, HeartHandshake, UserRound } from "lucide-react";
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
+import { toast } from "sonner";
 import { Orbits, StarMark, Wordmark } from "@/components/app/brand";
 import { Disclaimer, LanguageSwitch, Splash } from "@/components/app/ui";
 import { Button } from "@/components/ui/button";
@@ -33,7 +34,35 @@ const ICONS = [UserRound, HeartHandshake, EyeOff] as const;
 
 function Welcome() {
   const { t } = useI18n();
+  const navigate = useNavigate();
   const { ready, session, backendMode, demoDismissed, enterDemo } = useApp();
+  const handledRedirectRef = useRef(false);
+
+  useEffect(() => {
+    if (handledRedirectRef.current) return;
+    handledRedirectRef.current = true;
+
+    const hashParams = new URLSearchParams(window.location.hash.replace(/^#/, ""));
+    const queryParams = new URLSearchParams(window.location.search);
+    const hasError =
+      hashParams.has("error") ||
+      hashParams.has("error_code") ||
+      hashParams.has("error_description") ||
+      queryParams.has("error") ||
+      queryParams.has("error_code") ||
+      queryParams.has("error_description");
+
+    if (hasError) {
+      toast.error(t.auth.linkExpired);
+      window.history.replaceState(null, "", window.location.pathname);
+      void navigate({ to: "/auth", replace: true });
+      return;
+    }
+
+    if (hashParams.get("type") === "signup" && hashParams.has("access_token")) {
+      toast.success(t.auth.emailVerifiedTitle);
+    }
+  }, [navigate, t.auth.emailVerifiedTitle, t.auth.linkExpired]);
 
   // While no backend is connected there are no real accounts yet, so the app
   // opens straight into the guest demo unless the visitor has left it.

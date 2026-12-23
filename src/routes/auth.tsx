@@ -1,6 +1,7 @@
 import { createFileRoute, Link, Navigate, useNavigate } from "@tanstack/react-router";
-import { Compass, MailCheck } from "lucide-react";
-import { useState, type FormEvent } from "react";
+import { AlertCircle, CheckCircle2, Compass, MailCheck } from "lucide-react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
+import { toast } from "sonner";
 import { z } from "zod";
 import { AuthFrame } from "@/components/app/auth-frame";
 import { FieldError, fieldClass } from "@/components/app/ui";
@@ -13,8 +14,10 @@ import { useI18n } from "@/lib/i18n";
 import { errorCode } from "@/lib/services";
 
 export const Route = createFileRoute("/auth")({
-  validateSearch: (search: Record<string, unknown>): { mode?: "signup" } =>
-    search["mode"] === "signup" ? { mode: "signup" } : {},
+  validateSearch: (search: Record<string, unknown>): { mode?: "signup"; verified?: "1" } => ({
+    ...(search["mode"] === "signup" ? { mode: "signup" as const } : {}),
+    ...(search["verified"] === "1" ? { verified: "1" as const } : {}),
+  }),
   head: () => ({
     meta: [
       { title: "Giriş yap veya kayıt ol — FALORA" },
@@ -36,7 +39,7 @@ const passwordSchema = z.string().min(8).max(72);
 
 function AuthPage() {
   const { t, locale } = useI18n();
-  const { mode: searchMode } = Route.useSearch();
+  const { mode: searchMode, verified } = Route.useSearch();
   const isSignUp = searchMode === "signup";
   const { ready, session, guest, backendMode, signIn, signUp, enterDemo } = useApp();
   const navigate = useNavigate();
@@ -53,6 +56,47 @@ function AuthPage() {
   }>({});
   const [busy, setBusy] = useState(false);
   const [confirmSent, setConfirmSent] = useState(false);
+  const [linkError, setLinkError] = useState(false);
+  const [verifiedNotice, setVerifiedNotice] = useState(verified === "1");
+  const handledRedirectRef = useRef(false);
+  const verifiedToastRef = useRef(false);
+
+  useEffect(() => {
+    if (handledRedirectRef.current) return;
+    handledRedirectRef.current = true;
+
+    const hashParams = new URLSearchParams(window.location.hash.replace(/^#/, ""));
+    const queryParams = new URLSearchParams(window.location.search);
+    const hasError =
+      hashParams.has("error") ||
+      hashParams.has("error_code") ||
+      hashParams.has("error_description") ||
+      queryParams.has("error") ||
+      queryParams.has("error_code") ||
+      queryParams.has("error_description");
+
+    if (hasError) {
+      setLinkError(true);
+      setVerifiedNotice(false);
+      window.history.replaceState(null, "", window.location.pathname);
+      return;
+    }
+
+    if (verified === "1" || hashParams.get("type") === "signup") {
+      setVerifiedNotice(true);
+      if (hashParams.get("type") === "signup" && !verifiedToastRef.current) {
+        verifiedToastRef.current = true;
+        toast.success(t.auth.emailVerifiedTitle);
+      }
+    }
+  }, [t.auth.emailVerifiedTitle, verified]);
+
+  useEffect(() => {
+    if (ready && session && !guest && verified === "1" && !linkError && !verifiedToastRef.current) {
+      verifiedToastRef.current = true;
+      toast.success(t.auth.emailVerifiedTitle);
+    }
+  }, [guest, linkError, ready, session, t.auth.emailVerifiedTitle, verified]);
 
   if (ready && session && !guest) return <Navigate to="/home" />;
 
@@ -122,6 +166,27 @@ function AuthPage() {
       subtitle={isSignUp ? t.auth.signUpSub : t.auth.signInSub}
     >
       <form onSubmit={submit} noValidate className="space-y-5">
+        {linkError ? (
+          <div
+            role="alert"
+            className="flex items-start gap-3 rounded-2xl border border-destructive/40 bg-destructive/10 p-4 text-sm leading-relaxed text-foreground"
+          >
+            <AlertCircle className="mt-0.5 size-4 shrink-0 text-destructive" aria-hidden="true" />
+            <p>{t.auth.linkExpired}</p>
+          </div>
+        ) : verifiedNotice ? (
+          <div
+            role="status"
+            className="flex items-start gap-3 rounded-2xl border border-gold/40 bg-accent/40 p-4 text-sm leading-relaxed"
+          >
+            <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-gold" aria-hidden="true" />
+            <div className="space-y-0.5">
+              <p className="font-semibold text-foreground">{t.auth.emailVerifiedTitle}</p>
+              <p className="text-muted-foreground">{t.auth.emailVerifiedBody}</p>
+            </div>
+          </div>
+        ) : null}
+
         <div>
           <Label htmlFor="email">{t.auth.email}</Label>
           <Input

@@ -117,6 +117,10 @@ export const tr = {
     invalidCredentials: "E-posta ya da şifre hatalı.",
     emailInUse: "Bu e-posta ile zaten bir hesap var.",
     emailNotConfirmed: "Lütfen önce e-posta adresine gönderilen bağlantıyla hesabını doğrula.",
+    emailVerifiedTitle: "E-postan doğrulandı",
+    emailVerifiedBody:
+      "Harika! Hesabın hazır. Şimdi giriş yapabilir veya uygulamaya devam edebilirsin.",
+    linkExpired: "Doğrulama bağlantısı geçersiz ya da süresi dolmuş. Lütfen tekrar dene.",
     demoNote:
       "Supabase henüz bağlı değil. Bu formlar demo modunda çalışır: şifren saklanmaz ve gerçek hesap açılmaz.",
   },

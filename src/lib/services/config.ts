@@ -18,3 +18,19 @@ export function getSupabaseConfig(): SupabaseConfig | null {
 export function isSupabaseConfigured(): boolean {
   return getSupabaseConfig() !== null;
 }
+
+/** Canonical origin for auth email redirects; falls back to the active browser origin. */
+export function getAppOrigin(): string {
+  const configured = (import.meta.env["VITE_PUBLIC_APP_URL"] as string | undefined)?.trim();
+  if (configured) {
+    try {
+      const parsed = new URL(configured);
+      if (parsed.protocol === "https:" || parsed.protocol === "http:") {
+        return parsed.origin;
+      }
+    } catch {
+      // Ignore invalid URL and fall back to current origin.
+    }
+  }
+  return window.location.origin;
+}
