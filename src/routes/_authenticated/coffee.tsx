@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { Briefcase, Camera, Heart, ImageUp, ShieldCheck, Sparkles, Wallet } from "lucide-react";
 import { useEffect, useRef, useState, type ChangeEvent } from "react";
 import { toast } from "sonner";
@@ -35,7 +35,8 @@ const MIN_WIDTH = 600;
 
 function CoffeePage() {
   const { t, locale } = useI18n();
-  const { session, premium, mode } = useApp();
+  const { session, premium, mode, guest, backendMode } = useApp();
+  const needsSignInForLiveAi = guest && backendMode === "supabase";
   const readings = useReadings();
   const save = useSaveReading();
   const inputRef = useRef<HTMLInputElement>(null);
@@ -85,6 +86,10 @@ function CoffeePage() {
 
   const send = async () => {
     if (!file || !session) return;
+    if (needsSignInForLiveAi) {
+      setError(t.coffee.guestRequiredBody);
+      return;
+    }
     setBusy(true);
     setError(undefined);
     setApiMissing(false);
@@ -133,7 +138,7 @@ function CoffeePage() {
       } else if (code === "not_a_coffee_cup") {
         setError(t.coffee.notACup);
       } else if (code === "unauthorized") {
-        setError(t.common.signInRequired);
+        setError(guest ? t.coffee.guestRequiredBody : t.common.signInRequired);
       } else if (code === "daily_limit") {
         setError(t.common.dailyLimit);
       } else if (code === "rate_limited") {
@@ -236,6 +241,20 @@ function CoffeePage() {
         <PremiumGate reason={access.reason} />
       ) : (
         <>
+          {needsSignInForLiveAi ? (
+            <Panel className="space-y-3 border-gold/40 bg-accent/25">
+              <p className="font-display text-lg font-semibold text-gold-soft">
+                {t.coffee.guestRequiredTitle}
+              </p>
+              <p className="text-sm leading-relaxed text-foreground/85">
+                {t.coffee.guestRequiredBody}
+              </p>
+              <Button asChild variant="gold" size="sm" className="rounded-full">
+                <Link to="/auth">{t.common.signInCta}</Link>
+              </Button>
+            </Panel>
+          ) : null}
+
           {apiMissing ? (
             <IntegrationNotice title={t.common.aiMissingTitle} body={t.common.aiMissingBody} />
           ) : null}
@@ -296,9 +315,16 @@ function CoffeePage() {
 
           {preview ? (
             <div className="space-y-3">
-              <Button variant="gold" size="xl" className="w-full" onClick={send} disabled={busy}>
-                {busy ? t.coffee.sending : t.coffee.send}
-              </Button>
+              {needsSignInForLiveAi ? (
+                <Button asChild variant="gold" size="xl" className="w-full">
+                  <Link to="/auth">{t.common.signInCta}</Link>
+                </Button>
+              ) : (
+                <Button variant="gold" size="xl" className="w-full" onClick={send} disabled={busy}>
+                  <Sparkles className="size-4" aria-hidden="true" />
+                  {busy ? t.coffee.sending : t.coffee.send}
+                </Button>
+              )}
               <Button
                 variant="soft"
                 size="xl"

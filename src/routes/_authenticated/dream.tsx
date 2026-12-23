@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { CheckCheck, Send } from "lucide-react";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { toast } from "sonner";
@@ -46,7 +46,8 @@ interface DreamResult {
 
 function DreamPage() {
   const { t, pick, locale, formatDate } = useI18n();
-  const { premium } = useApp();
+  const { premium, guest, backendMode } = useApp();
+  const needsSignInForLiveAi = guest && backendMode === "supabase";
   const readings = useReadings();
   const save = useSaveReading();
   const [text, setText] = useState("");
@@ -140,7 +141,7 @@ function DreamPage() {
           return;
         }
         if (res.status === 401) {
-          setError(t.common.signInRequired);
+          setError(guest ? t.common.guestAiRequiredBody : t.common.signInRequired);
           return;
         }
         if (res.status === 403) {
@@ -410,7 +411,16 @@ function DreamPage() {
 
         {/* Composer Dock (visible before reading completes) */}
         {!result ? (
-          !access.allowed ? (
+          needsSignInForLiveAi ? (
+            <div className="space-y-3 border-t border-gold/15 bg-[#160d28]/90 p-4 backdrop-blur-md">
+              <p className="text-sm leading-relaxed text-foreground/85">
+                {t.common.guestAiRequiredBody}
+              </p>
+              <Button asChild variant="gold" size="sm" className="rounded-full">
+                <Link to="/auth">{t.common.signInCta}</Link>
+              </Button>
+            </div>
+          ) : !access.allowed ? (
             <div className="border-t border-gold/15 p-4">
               <PremiumGate reason={access.reason} />
             </div>

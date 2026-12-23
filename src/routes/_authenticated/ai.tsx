@@ -62,7 +62,7 @@ function splitOracleReply(raw: string): { headline: string; body: string } {
 
 function AiChatPage() {
   const { t, locale, formatDate } = useI18n();
-  const { session, profile, prefs, premium, saveProfile } = useApp();
+  const { session, profile, prefs, premium, saveProfile, guest } = useApp();
   const qc = useQueryClient();
   const access = checkAccess("ai_chat", premium);
 
@@ -171,7 +171,7 @@ function AiChatPage() {
           return;
         }
         if (res.status === 401) {
-          setErrorMsg(t.common.signInRequired);
+          setErrorMsg(guest ? t.common.guestAiRequiredBody : t.common.signInRequired);
           setInput(clean);
           return;
         }
