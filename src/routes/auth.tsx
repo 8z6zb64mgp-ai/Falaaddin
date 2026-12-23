@@ -85,13 +85,17 @@ function AuthPage() {
         form:
           code === "invalid_credentials"
             ? t.auth.invalidCredentials
-            : code === "email_in_use"
-              ? t.auth.emailInUse
-              : code === "weak_password"
-                ? t.auth.weakPassword
-                : code === "offline"
-                  ? t.common.offline
-                  : t.common.errorGeneric,
+            : code === "email_not_confirmed"
+              ? t.auth.emailNotConfirmed
+              : code === "email_in_use"
+                ? t.auth.emailInUse
+                : code === "weak_password"
+                  ? t.auth.weakPassword
+                  : code === "rate_limited"
+                    ? t.common.rateLimited
+                    : code === "offline"
+                      ? t.common.offline
+                      : t.common.errorGeneric,
       });
     } finally {
       setBusy(false);

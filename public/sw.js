@@ -53,8 +53,11 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  // Cache-first for immutable icons and manifest assets.
-  if (PRECACHE_URLS.includes(url.pathname) || url.pathname === "/og-image.jpg") {
+  // Cache-first for immutable icons and manifest assets (never the root HTML).
+  if (
+    url.pathname !== "/" &&
+    (PRECACHE_URLS.includes(url.pathname) || url.pathname === "/og-image.jpg")
+  ) {
     event.respondWith(
       caches.match(request).then(
         (cached) =>

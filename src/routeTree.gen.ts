@@ -16,6 +16,7 @@ import { Route as ForgotPasswordRouteImport } from './routes/forgot-password'
 import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/admin'
+import { Route as AuthenticatedAiRouteImport } from './routes/_authenticated/ai'
 import { Route as AuthenticatedBirthProfileRouteImport } from './routes/_authenticated/birth-profile'
 import { Route as AuthenticatedChartRouteImport } from './routes/_authenticated/chart'
 import { Route as AuthenticatedCoffeeRouteImport } from './routes/_authenticated/coffee'
@@ -23,6 +24,7 @@ import { Route as AuthenticatedCompatibilityRouteImport } from './routes/_authen
 import { Route as AuthenticatedDreamRouteImport } from './routes/_authenticated/dream'
 import { Route as AuthenticatedHistoryRouteImport } from './routes/_authenticated/history'
 import { Route as AuthenticatedHomeRouteImport } from './routes/_authenticated/home'
+import { Route as AuthenticatedJournalRouteImport } from './routes/_authenticated/journal'
 import { Route as AuthenticatedPremiumRouteImport } from './routes/_authenticated/premium'
 import { Route as AuthenticatedReadingsRouteImport } from './routes/_authenticated/readings'
 import { Route as AuthenticatedSettingsRouteImport } from './routes/_authenticated/settings'
@@ -63,6 +65,11 @@ const AuthenticatedAdminRoute = AuthenticatedAdminRouteImport.update({
   path: '/admin',
   getParentRoute: () => AuthenticatedRoute,
 } as any)
+const AuthenticatedAiRoute = AuthenticatedAiRouteImport.update({
+  id: '/ai',
+  path: '/ai',
+  getParentRoute: () => AuthenticatedRoute,
+} as any)
 const AuthenticatedBirthProfileRoute =
   AuthenticatedBirthProfileRouteImport.update({
     id: '/birth-profile',
@@ -100,6 +107,11 @@ const AuthenticatedHomeRoute = AuthenticatedHomeRouteImport.update({
   path: '/home',
   getParentRoute: () => AuthenticatedRoute,
 } as any)
+const AuthenticatedJournalRoute = AuthenticatedJournalRouteImport.update({
+  id: '/journal',
+  path: '/journal',
+  getParentRoute: () => AuthenticatedRoute,
+} as any)
 const AuthenticatedPremiumRoute = AuthenticatedPremiumRouteImport.update({
   id: '/premium',
   path: '/premium',
@@ -133,6 +145,7 @@ export interface FileRoutesByFullPath {
   '/privacy': typeof PrivacyRoute
   '/reset-password': typeof ResetPasswordRoute
   '/admin': typeof AuthenticatedAdminRoute
+  '/ai': typeof AuthenticatedAiRoute
   '/birth-profile': typeof AuthenticatedBirthProfileRoute
   '/chart': typeof AuthenticatedChartRoute
   '/coffee': typeof AuthenticatedCoffeeRoute
@@ -140,6 +153,7 @@ export interface FileRoutesByFullPath {
   '/dream': typeof AuthenticatedDreamRoute
   '/history': typeof AuthenticatedHistoryRoute
   '/home': typeof AuthenticatedHomeRoute
+  '/journal': typeof AuthenticatedJournalRoute
   '/premium': typeof AuthenticatedPremiumRoute
   '/readings': typeof AuthenticatedReadingsRoute
   '/settings': typeof AuthenticatedSettingsRoute
@@ -153,6 +167,7 @@ export interface FileRoutesByTo {
   '/privacy': typeof PrivacyRoute
   '/reset-password': typeof ResetPasswordRoute
   '/admin': typeof AuthenticatedAdminRoute
+  '/ai': typeof AuthenticatedAiRoute
   '/birth-profile': typeof AuthenticatedBirthProfileRoute
   '/chart': typeof AuthenticatedChartRoute
   '/coffee': typeof AuthenticatedCoffeeRoute
@@ -160,6 +175,7 @@ export interface FileRoutesByTo {
   '/dream': typeof AuthenticatedDreamRoute
   '/history': typeof AuthenticatedHistoryRoute
   '/home': typeof AuthenticatedHomeRoute
+  '/journal': typeof AuthenticatedJournalRoute
   '/premium': typeof AuthenticatedPremiumRoute
   '/readings': typeof AuthenticatedReadingsRoute
   '/settings': typeof AuthenticatedSettingsRoute
@@ -175,6 +191,7 @@ export interface FileRoutesById {
   '/privacy': typeof PrivacyRoute
   '/reset-password': typeof ResetPasswordRoute
   '/_authenticated/admin': typeof AuthenticatedAdminRoute
+  '/_authenticated/ai': typeof AuthenticatedAiRoute
   '/_authenticated/birth-profile': typeof AuthenticatedBirthProfileRoute
   '/_authenticated/chart': typeof AuthenticatedChartRoute
   '/_authenticated/coffee': typeof AuthenticatedCoffeeRoute
@@ -182,6 +199,7 @@ export interface FileRoutesById {
   '/_authenticated/dream': typeof AuthenticatedDreamRoute
   '/_authenticated/history': typeof AuthenticatedHistoryRoute
   '/_authenticated/home': typeof AuthenticatedHomeRoute
+  '/_authenticated/journal': typeof AuthenticatedJournalRoute
   '/_authenticated/premium': typeof AuthenticatedPremiumRoute
   '/_authenticated/readings': typeof AuthenticatedReadingsRoute
   '/_authenticated/settings': typeof AuthenticatedSettingsRoute
@@ -197,6 +215,7 @@ export interface FileRouteTypes {
     | '/privacy'
     | '/reset-password'
     | '/admin'
+    | '/ai'
     | '/birth-profile'
     | '/chart'
     | '/coffee'
@@ -204,6 +223,7 @@ export interface FileRouteTypes {
     | '/dream'
     | '/history'
     | '/home'
+    | '/journal'
     | '/premium'
     | '/readings'
     | '/settings'
@@ -217,6 +237,7 @@ export interface FileRouteTypes {
     | '/privacy'
     | '/reset-password'
     | '/admin'
+    | '/ai'
     | '/birth-profile'
     | '/chart'
     | '/coffee'
@@ -224,6 +245,7 @@ export interface FileRouteTypes {
     | '/dream'
     | '/history'
     | '/home'
+    | '/journal'
     | '/premium'
     | '/readings'
     | '/settings'
@@ -238,6 +260,7 @@ export interface FileRouteTypes {
     | '/privacy'
     | '/reset-password'
     | '/_authenticated/admin'
+    | '/_authenticated/ai'
     | '/_authenticated/birth-profile'
     | '/_authenticated/chart'
     | '/_authenticated/coffee'
@@ -245,6 +268,7 @@ export interface FileRouteTypes {
     | '/_authenticated/dream'
     | '/_authenticated/history'
     | '/_authenticated/home'
+    | '/_authenticated/journal'
     | '/_authenticated/premium'
     | '/_authenticated/readings'
     | '/_authenticated/settings'
@@ -312,6 +336,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
+    '/_authenticated/ai': {
+      id: '/_authenticated/ai'
+      path: '/ai'
+      fullPath: '/ai'
+      preLoaderRoute: typeof AuthenticatedAiRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
     '/_authenticated/birth-profile': {
       id: '/_authenticated/birth-profile'
       path: '/birth-profile'
@@ -361,6 +392,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedHomeRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
+    '/_authenticated/journal': {
+      id: '/_authenticated/journal'
+      path: '/journal'
+      fullPath: '/journal'
+      preLoaderRoute: typeof AuthenticatedJournalRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
     '/_authenticated/premium': {
       id: '/_authenticated/premium'
       path: '/premium'
@@ -401,6 +439,7 @@ declare module '@tanstack/react-router' {
 
 interface AuthenticatedRouteChildren {
   AuthenticatedAdminRoute: typeof AuthenticatedAdminRoute
+  AuthenticatedAiRoute: typeof AuthenticatedAiRoute
   AuthenticatedBirthProfileRoute: typeof AuthenticatedBirthProfileRoute
   AuthenticatedChartRoute: typeof AuthenticatedChartRoute
   AuthenticatedCoffeeRoute: typeof AuthenticatedCoffeeRoute
@@ -408,6 +447,7 @@ interface AuthenticatedRouteChildren {
   AuthenticatedDreamRoute: typeof AuthenticatedDreamRoute
   AuthenticatedHistoryRoute: typeof AuthenticatedHistoryRoute
   AuthenticatedHomeRoute: typeof AuthenticatedHomeRoute
+  AuthenticatedJournalRoute: typeof AuthenticatedJournalRoute
   AuthenticatedPremiumRoute: typeof AuthenticatedPremiumRoute
   AuthenticatedReadingsRoute: typeof AuthenticatedReadingsRoute
   AuthenticatedSettingsRoute: typeof AuthenticatedSettingsRoute
@@ -417,6 +457,7 @@ interface AuthenticatedRouteChildren {
 
 const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
   AuthenticatedAdminRoute: AuthenticatedAdminRoute,
+  AuthenticatedAiRoute: AuthenticatedAiRoute,
   AuthenticatedBirthProfileRoute: AuthenticatedBirthProfileRoute,
   AuthenticatedChartRoute: AuthenticatedChartRoute,
   AuthenticatedCoffeeRoute: AuthenticatedCoffeeRoute,
@@ -424,6 +465,7 @@ const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
   AuthenticatedDreamRoute: AuthenticatedDreamRoute,
   AuthenticatedHistoryRoute: AuthenticatedHistoryRoute,
   AuthenticatedHomeRoute: AuthenticatedHomeRoute,
+  AuthenticatedJournalRoute: AuthenticatedJournalRoute,
   AuthenticatedPremiumRoute: AuthenticatedPremiumRoute,
   AuthenticatedReadingsRoute: AuthenticatedReadingsRoute,
   AuthenticatedSettingsRoute: AuthenticatedSettingsRoute,

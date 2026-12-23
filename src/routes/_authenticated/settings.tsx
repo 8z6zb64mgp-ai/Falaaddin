@@ -229,6 +229,7 @@ function SettingsPage() {
       if (services.mode === "supabase") {
         try {
           await services.account.deleteAccount(session.userId);
+          await signOut().catch(() => {});
           toast.success(t.settings.deleteDone);
           qc.clear();
           await navigate({ to: "/" });

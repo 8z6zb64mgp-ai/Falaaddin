@@ -40,6 +40,18 @@ interface AuthCheckFail {
   response: Response;
 }
 
+function supabaseServiceHeaders(
+  serviceRoleKey: string,
+  extra?: Record<string, string>,
+): Record<string, string> {
+  const headers: Record<string, string> = { apikey: serviceRoleKey, ...extra };
+  // New sb_secret_ keys authenticate via the apikey header only; legacy JWT service_role keys use Bearer too.
+  if (!serviceRoleKey.startsWith("sb_secret_")) {
+    headers["Authorization"] = `Bearer ${serviceRoleKey}`;
+  }
+  return headers;
+}
+
 async function isUserPremiumServer(
   baseUrl: string,
   serviceRoleKey: string,
@@ -54,10 +66,7 @@ async function isUserPremiumServer(
   let entRes: Response;
   try {
     entRes = await fetch(`${baseUrl}/rest/v1/subscription_entitlements?${query.toString()}`, {
-      headers: {
-        Authorization: `Bearer ${serviceRoleKey}`,
-        apikey: serviceRoleKey,
-      },
+      headers: supabaseServiceHeaders(serviceRoleKey),
     });
   } catch (err) {
     console.error("[FALORA entitlement]", err, userId);
@@ -134,12 +143,10 @@ async function checkFreeDailyQuota(
   let res: Response;
   try {
     res = await fetch(`${baseUrl}/rest/v1/readings?${query.toString()}`, {
-      headers: {
-        Authorization: `Bearer ${serviceRoleKey}`,
-        apikey: serviceRoleKey,
+      headers: supabaseServiceHeaders(serviceRoleKey, {
         Prefer: "count=exact",
         Range: "0-0",
-      },
+      }),
     });
   } catch (err) {
     console.error("[FALORA quota]", err, readingType);
@@ -594,14 +601,6 @@ async function handleAccountDelete(request: Request): Promise<Response> {
     );
   }
 
-  const parsed = DeleteAccountBodySchema.safeParse(await parseJson(request));
-  if (!parsed.success) {
-    return jsonResponse(
-      { code: "bad_request", error: "Explicit deletion confirmation is required." },
-      400,
-    );
-  }
-
   const auth = await verifyAccess(request, false);
   if (!auth.ok) return auth.response;
   if (!auth.userId) {
@@ -611,12 +610,18 @@ async function handleAccountDelete(request: Request): Promise<Response> {
   const rateErr = checkRateLimit(request, "account_delete", auth.userId);
   if (rateErr) return rateErr;
 
+  const parsed = DeleteAccountBodySchema.safeParse(await parseJson(request));
+  if (!parsed.success) {
+    return jsonResponse(
+      { code: "bad_request", error: "Explicit deletion confirmation is required." },
+      400,
+    );
+  }
+
   const baseUrl = supabaseUrl.replace(/\/$/, "");
-  const headers = {
-    Authorization: `Bearer ${serviceRoleKey}`,
-    apikey: serviceRoleKey,
+  const headers = supabaseServiceHeaders(serviceRoleKey, {
     "content-type": "application/json",
-  };
+  });
 
   // Best-effort cleanup of private coffee-photos owned by this user.
   try {
@@ -626,9 +631,11 @@ async function handleAccountDelete(request: Request): Promise<Response> {
       body: JSON.stringify({ prefix: `${auth.userId}/`, limit: 1000 }),
     });
     if (listRes.ok) {
-      const files = (await listRes.json()) as Array<{ name?: string }>;
+      const files = (await listRes.json()) as Array<{ id?: string | null; name?: string }>;
       const paths = files
-        .map((f) => (typeof f.name === "string" ? `${auth.userId}/${f.name}` : null))
+        .map((f) =>
+          f.id !== null && typeof f.name === "string" ? `${auth.userId}/${f.name}` : null,
+        )
         .filter((p): p is string => Boolean(p));
       if (paths.length > 0) {
         await fetch(`${baseUrl}/storage/v1/object/coffee-photos`, {
@@ -646,10 +653,7 @@ async function handleAccountDelete(request: Request): Promise<Response> {
     `${baseUrl}/auth/v1/admin/users/${encodeURIComponent(auth.userId)}`,
     {
       method: "DELETE",
-      headers: {
-        Authorization: `Bearer ${serviceRoleKey}`,
-        apikey: serviceRoleKey,
-      },
+      headers: supabaseServiceHeaders(serviceRoleKey),
     },
   );
   if (!deleteRes.ok) {

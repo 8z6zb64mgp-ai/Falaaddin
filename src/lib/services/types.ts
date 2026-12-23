@@ -24,6 +24,7 @@ export type ServiceErrorCode =
   | "not_configured"
   | "invalid_credentials"
   | "email_in_use"
+  | "email_not_confirmed"
   | "weak_password"
   | "offline"
   | "unauthorized"

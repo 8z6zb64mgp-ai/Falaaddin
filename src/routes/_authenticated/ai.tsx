@@ -223,17 +223,25 @@ function AiChatPage() {
 
   const removeThread = async (id: string) => {
     if (!session) return;
-    await getServices().aiChats.removeThread(session.userId, id);
-    await qc.invalidateQueries({ queryKey: threadsKey });
-    if (id === threadId) startNewChat();
+    try {
+      await getServices().aiChats.removeThread(session.userId, id);
+      await qc.invalidateQueries({ queryKey: threadsKey });
+      if (id === threadId) startNewChat();
+    } catch {
+      toast.error(t.common.errorGeneric);
+    }
   };
 
   const clearAll = async () => {
     if (!session) return;
-    await getServices().aiChats.clearAll(session.userId);
-    await qc.invalidateQueries({ queryKey: threadsKey });
-    await qc.invalidateQueries({ queryKey: messagesKey });
-    startNewChat();
+    try {
+      await getServices().aiChats.clearAll(session.userId);
+      await qc.invalidateQueries({ queryKey: threadsKey });
+      await qc.invalidateQueries({ queryKey: messagesKey });
+      startNewChat();
+    } catch {
+      toast.error(t.common.errorGeneric);
+    }
   };
 
   const showKeyBanner = apiMissing || statusQuery.data?.geminiConfigured === false;

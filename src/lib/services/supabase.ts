@@ -56,6 +56,7 @@ function fail(
   if (typeof navigator !== "undefined" && !navigator.onLine) throw new ServiceError("offline");
   const message = error?.message ?? "";
   if (/invalid login credentials/i.test(message)) throw new ServiceError("invalid_credentials");
+  if (/email not confirmed/i.test(message)) throw new ServiceError("email_not_confirmed");
   if (/already registered|already exists/i.test(message)) throw new ServiceError("email_in_use");
   if (/password/i.test(message) && /weak|short|least|pwned|leaked/i.test(message))
     throw new ServiceError("weak_password");
@@ -147,7 +148,8 @@ export function createSupabaseServices(config: SupabaseConfig): Services {
     const expiresAtMs = (session.expires_at ?? 0) * 1000;
     if (expiresAtMs > 0 && expiresAtMs - Date.now() < 60_000) {
       const refreshed = await client.auth.refreshSession();
-      return refreshed.data.session?.access_token ?? session.access_token;
+      if (refreshed.data.session?.access_token) return refreshed.data.session.access_token;
+      return expiresAtMs > Date.now() ? session.access_token : null;
     }
     return session.access_token;
   };

@@ -38,7 +38,8 @@ function NotFoundComponent() {
   );
 }
 
-const CHUNK_RELOAD_KEY = "falora:chunk-reload-attempted";
+const CHUNK_RELOAD_KEY = "falora:chunk-reload-at";
+const CHUNK_RELOAD_COOLDOWN_MS = 15_000;
 
 function isChunkLoadError(error: unknown): boolean {
   const msg = error instanceof Error ? error.message : String(error);
@@ -55,11 +56,13 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
   const router = useRouter();
   useEffect(() => {
     // Recover once automatically when a dynamic route import fails due to a stale
-    // chunk hash after a server restart or deployment.
+    // chunk hash after a server restart or deployment, with a cooldown to prevent loops.
     if (isChunkLoadError(error) && typeof window !== "undefined") {
       try {
-        if (!window.sessionStorage.getItem(CHUNK_RELOAD_KEY)) {
-          window.sessionStorage.setItem(CHUNK_RELOAD_KEY, "1");
+        const lastAttempt = Number(window.sessionStorage.getItem(CHUNK_RELOAD_KEY) ?? "0");
+        const now = Date.now();
+        if (!Number.isFinite(lastAttempt) || now - lastAttempt > CHUNK_RELOAD_COOLDOWN_MS) {
+          window.sessionStorage.setItem(CHUNK_RELOAD_KEY, String(now));
           window.location.reload();
           return;
         }
@@ -163,11 +166,6 @@ function RootComponent() {
   const { queryClient } = Route.useRouteContext();
 
   useEffect(() => {
-    try {
-      window.sessionStorage.removeItem(CHUNK_RELOAD_KEY);
-    } catch {
-      // Ignore storage errors.
-    }
     if (
       typeof window !== "undefined" &&
       "serviceWorker" in navigator &&

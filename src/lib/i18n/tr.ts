@@ -113,6 +113,7 @@ export const tr = {
     weakPassword: "Şifre en az 8 karakter olmalı.",
     invalidCredentials: "E-posta ya da şifre hatalı.",
     emailInUse: "Bu e-posta ile zaten bir hesap var.",
+    emailNotConfirmed: "Lütfen önce e-posta adresine gönderilen bağlantıyla hesabını doğrula.",
     demoNote:
       "Supabase henüz bağlı değil. Bu formlar demo modunda çalışır: şifren saklanmaz ve gerçek hesap açılmaz.",
   },

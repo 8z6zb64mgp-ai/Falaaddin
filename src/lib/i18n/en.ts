@@ -113,6 +113,7 @@ export const en: Dict = {
     weakPassword: "Password must be at least 8 characters.",
     invalidCredentials: "Wrong email or password.",
     emailInUse: "An account with this email already exists.",
+    emailNotConfirmed: "Please confirm your email using the link we sent before signing in.",
     demoNote:
       "Supabase isn't connected yet. These forms run in demo mode: your password isn't stored and no real account is opened.",
   },
