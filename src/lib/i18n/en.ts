@@ -120,6 +120,8 @@ export const en: Dict = {
     emailVerifiedTitle: "Email confirmed",
     emailVerifiedBody: "You're all set! You can sign in now or continue to the app.",
     linkExpired: "This verification link is invalid or has expired. Please try again.",
+    emailRateLimited:
+      "Hourly verification email limit reached. Please wait a bit and try again, or sign in with your existing account.",
     demoNote:
       "Supabase isn't connected yet. These forms run in demo mode: your password isn't stored and no real account is opened.",
   },

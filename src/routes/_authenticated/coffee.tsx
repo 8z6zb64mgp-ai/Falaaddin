@@ -85,7 +85,7 @@ function CoffeePage() {
   };
 
   const send = async () => {
-    if (!file || !session) return;
+    if (!file || !session || busy) return;
     if (needsSignInForLiveAi) {
       setError(t.coffee.guestRequiredBody);
       return;

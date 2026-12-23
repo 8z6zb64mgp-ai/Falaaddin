@@ -60,6 +60,12 @@ function fail(
   if (/already registered|already exists/i.test(message)) throw new ServiceError("email_in_use");
   if (/password/i.test(message) && /weak|short|least|pwned|leaked/i.test(message))
     throw new ServiceError("weak_password");
+  if (
+    error?.code === "over_email_send_rate_limit" ||
+    /email rate limit|over_email_send_rate_limit/i.test(message)
+  ) {
+    throw new ServiceError("email_rate_limited", message);
+  }
   if (error?.status === 429 || /rate limit|too many requests/i.test(message))
     throw new ServiceError("rate_limited", message);
   if (error?.status === 401) throw new ServiceError("unauthorized", message);

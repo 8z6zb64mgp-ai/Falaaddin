@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { MessageSquare, Plus, RotateCcw, Send, Sparkles, Trash2 } from "lucide-react";
 import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
@@ -62,7 +62,8 @@ function splitOracleReply(raw: string): { headline: string; body: string } {
 
 function AiChatPage() {
   const { t, locale, formatDate } = useI18n();
-  const { session, profile, prefs, premium, saveProfile, guest } = useApp();
+  const { session, profile, prefs, premium, saveProfile, guest, backendMode } = useApp();
+  const needsSignInForLiveAi = guest && backendMode === "supabase";
   const qc = useQueryClient();
   const access = checkAccess("ai_chat", premium);
 
@@ -309,6 +310,17 @@ function AiChatPage() {
                 </button>
               ))}
             </div>
+          ) : null}
+
+          {needsSignInForLiveAi ? (
+            <Panel className="space-y-3 border-gold/40 bg-accent/25">
+              <p className="text-sm leading-relaxed text-foreground/85">
+                {t.common.guestAiRequiredBody}
+              </p>
+              <Button asChild variant="gold" size="sm" className="rounded-full">
+                <Link to="/auth">{t.common.signInCta}</Link>
+              </Button>
+            </Panel>
           ) : null}
 
           {showKeyBanner ? (

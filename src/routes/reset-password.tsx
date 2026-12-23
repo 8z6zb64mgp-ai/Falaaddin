@@ -6,8 +6,9 @@ import { FieldError, fieldClass, Splash } from "@/components/app/ui";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { useApp } from "@/lib/app-context";
 import { useI18n } from "@/lib/i18n";
-import { errorCode, getServices } from "@/lib/services";
+import { errorCode, getAccountServices } from "@/lib/services";
 
 export const Route = createFileRoute("/reset-password")({
   head: () => ({
@@ -26,6 +27,7 @@ export const Route = createFileRoute("/reset-password")({
 
 function ResetPassword() {
   const { t } = useI18n();
+  const { guest, exitDemo } = useApp();
   const navigate = useNavigate();
   // Public route: the form only appears inside a recovery session opened from the email link.
   const [recovery, setRecovery] = useState<"checking" | "valid" | "invalid">("checking");
@@ -37,7 +39,7 @@ function ResetPassword() {
     let active = true;
     // Give the auth client a moment to exchange the recovery token before deciding.
     const timer = window.setTimeout(() => {
-      getServices()
+      getAccountServices()
         .auth.hasRecoverySession()
         .catch(() => false)
         .then((ok) => {
@@ -52,6 +54,7 @@ function ResetPassword() {
 
   const submit = async (e: FormEvent) => {
     e.preventDefault();
+    if (busy) return;
     if (password.length < 8 || password.length > 72) {
       setError(t.auth.weakPassword);
       return;
@@ -59,7 +62,8 @@ function ResetPassword() {
     setError(undefined);
     setBusy(true);
     try {
-      await getServices().auth.updatePassword(password);
+      await getAccountServices().auth.updatePassword(password);
+      if (guest) await exitDemo();
       toast.success(t.reset.updated);
       await navigate({ to: "/home" });
     } catch (err) {
@@ -67,9 +71,11 @@ function ResetPassword() {
       setError(
         code === "weak_password"
           ? t.auth.weakPassword
-          : code === "offline"
-            ? t.common.offline
-            : t.reset.invalidLink,
+          : code === "rate_limited"
+            ? t.common.rateLimited
+            : code === "offline"
+              ? t.common.offline
+              : t.reset.invalidLink,
       );
     } finally {
       setBusy(false);

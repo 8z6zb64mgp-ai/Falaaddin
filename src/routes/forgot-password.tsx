@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useI18n } from "@/lib/i18n";
-import { errorCode, getServices } from "@/lib/services";
+import { errorCode, getAccountServices } from "@/lib/services";
 
 export const Route = createFileRoute("/forgot-password")({
   head: () => ({
@@ -37,6 +37,7 @@ function ForgotPassword() {
 
   const submit = async (e: FormEvent) => {
     e.preventDefault();
+    if (state === "busy") return;
     const parsed = z.string().trim().email().max(255).safeParse(email);
     if (!parsed.success) {
       setError(t.auth.invalidEmail);
@@ -45,7 +46,7 @@ function ForgotPassword() {
     setError(undefined);
     setState("busy");
     try {
-      await getServices().auth.requestPasswordReset(parsed.data);
+      await getAccountServices().auth.requestPasswordReset(parsed.data);
       setState("sent");
     } catch (err) {
       const code = errorCode(err);
@@ -53,7 +54,15 @@ function ForgotPassword() {
         setState("needs_backend");
       } else {
         setState("idle");
-        setError(code === "offline" ? t.common.offline : t.common.errorGeneric);
+        setError(
+          code === "email_rate_limited"
+            ? t.auth.emailRateLimited
+            : code === "rate_limited"
+              ? t.common.rateLimited
+              : code === "offline"
+                ? t.common.offline
+                : t.common.errorGeneric,
+        );
       }
     }
   };

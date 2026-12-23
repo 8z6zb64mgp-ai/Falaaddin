@@ -140,7 +140,8 @@ function JournalPage() {
 
   const deleteMutation = useMutation({
     mutationFn: (id: string) => getServices().journal.remove(session?.userId ?? "", id),
-    onSuccess: async () => {
+    onSuccess: async (_data, deletedId) => {
+      if (editingId === deletedId) resetForm();
       toast.success(t.journal.deleted);
       await qc.invalidateQueries({ queryKey });
     },
@@ -159,6 +160,13 @@ function JournalPage() {
 
   const onSubmit = (e: FormEvent) => {
     e.preventDefault();
+    if (saveMutation.isPending) return;
+    const todayIso = localDateIso();
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(entryDate) || entryDate > todayIso) {
+      setEntryDate(todayIso);
+      toast.error(t.birth.dateFuture);
+      return;
+    }
     saveMutation.mutate();
   };
 

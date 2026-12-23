@@ -87,9 +87,14 @@ function BirthProfile() {
     setShowSuggestions(false);
   };
 
+  const todayIso = useMemo(() => {
+    const d = new Date();
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  }, []);
+
   const submit = async (e: FormEvent) => {
     e.preventDefault();
-    if (!session) return;
+    if (!session || busy) return;
     const next: Errors = {};
     const cleanName = name.trim();
     if (cleanName.length === 0 || cleanName.length > 60) next.name = t.birth.nameRequired;
@@ -167,6 +172,7 @@ function BirthProfile() {
             id="date"
             type="date"
             min="1900-01-01"
+            max={todayIso}
             value={date}
             onChange={(e) => setDate(e.target.value)}
             aria-invalid={!!errors.date}

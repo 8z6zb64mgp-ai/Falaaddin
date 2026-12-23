@@ -60,6 +60,7 @@ function AuthPage() {
   const [verifiedNotice, setVerifiedNotice] = useState(verified === "1");
   const handledRedirectRef = useRef(false);
   const verifiedToastRef = useRef(false);
+  const submittingRef = useRef(false);
 
   useEffect(() => {
     if (handledRedirectRef.current) return;
@@ -102,6 +103,7 @@ function AuthPage() {
 
   const submit = async (e: FormEvent) => {
     e.preventDefault();
+    if (submittingRef.current) return;
     const next: typeof errors = {};
     const parsedEmail = emailSchema.safeParse(email);
     if (!parsedEmail.success) next.email = t.auth.invalidEmail;
@@ -110,6 +112,7 @@ function AuthPage() {
     setErrors(next);
     if (Object.keys(next).length > 0 || !parsedEmail.success) return;
 
+    submittingRef.current = true;
     setBusy(true);
     try {
       if (isSignUp) {
@@ -135,13 +138,16 @@ function AuthPage() {
                 ? t.auth.emailInUse
                 : code === "weak_password"
                   ? t.auth.weakPassword
-                  : code === "rate_limited"
-                    ? t.common.rateLimited
-                    : code === "offline"
-                      ? t.common.offline
-                      : t.common.errorGeneric,
+                  : code === "email_rate_limited"
+                    ? t.auth.emailRateLimited
+                    : code === "rate_limited"
+                      ? t.common.rateLimited
+                      : code === "offline"
+                        ? t.common.offline
+                        : t.common.errorGeneric,
       });
     } finally {
+      submittingRef.current = false;
       setBusy(false);
     }
   };

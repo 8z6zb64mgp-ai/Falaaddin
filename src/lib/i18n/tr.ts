@@ -121,6 +121,8 @@ export const tr = {
     emailVerifiedBody:
       "Harika! Hesabın hazır. Şimdi giriş yapabilir veya uygulamaya devam edebilirsin.",
     linkExpired: "Doğrulama bağlantısı geçersiz ya da süresi dolmuş. Lütfen tekrar dene.",
+    emailRateLimited:
+      "Saatlik doğrulama e-postası gönderim sınırına ulaşıldı. Biraz bekleyip tekrar dene veya mevcut hesabınla giriş yap.",
     demoNote:
       "Supabase henüz bağlı değil. Bu formlar demo modunda çalışır: şifren saklanmaz ve gerçek hesap açılmaz.",
   },

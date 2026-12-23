@@ -32,6 +32,7 @@ export type ServiceErrorCode =
   | "premium_required"
   | "daily_limit"
   | "rate_limited"
+  | "email_rate_limited"
   | "not_a_coffee_cup"
   | "unknown";
 

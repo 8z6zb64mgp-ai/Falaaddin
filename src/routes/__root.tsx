@@ -7,6 +7,7 @@ import {
   Scripts,
   type ErrorComponentProps,
 } from "@tanstack/react-router";
+import { createServerFn } from "@tanstack/react-start";
 import { useEffect, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
@@ -102,8 +103,16 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
   );
 }
 
+const getPublicRuntimeConfig = createServerFn({ method: "GET" }).handler(() => ({
+  supabaseUrl: process.env["VITE_SUPABASE_URL"]?.trim() || "",
+  supabasePublishableKey: process.env["VITE_SUPABASE_PUBLISHABLE_KEY"]?.trim() || "",
+  publicAppUrl: process.env["VITE_PUBLIC_APP_URL"]?.trim() || "",
+}));
+
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
-  head: () => ({
+  loader: () => getPublicRuntimeConfig(),
+  staleTime: Infinity,
+  head: ({ loaderData }) => ({
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1, viewport-fit=cover" },
@@ -128,6 +137,15 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { property: "og:image", content: "/og-image.jpg" },
       { name: "twitter:card", content: "summary_large_image" },
       { name: "twitter:image", content: "/og-image.jpg" },
+      ...(loaderData?.supabaseUrl
+        ? [{ name: "falora:supabase-url", content: loaderData.supabaseUrl }]
+        : []),
+      ...(loaderData?.supabasePublishableKey
+        ? [{ name: "falora:supabase-key", content: loaderData.supabasePublishableKey }]
+        : []),
+      ...(loaderData?.publicAppUrl
+        ? [{ name: "falora:public-app-url", content: loaderData.publicAppUrl }]
+        : []),
     ],
     links: [
       { rel: "stylesheet", href: appCss },

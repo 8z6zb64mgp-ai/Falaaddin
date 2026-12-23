@@ -32,6 +32,7 @@ function isSameOrigin(request: Request): boolean {
 interface AuthCheckResult {
   ok: true;
   userId: string | null;
+  accessToken: string | null;
   verifiedServer: boolean;
 }
 
@@ -52,9 +53,26 @@ function supabaseServiceHeaders(
   return headers;
 }
 
+function supabaseReadHeaders(
+  serviceRoleKey: string | undefined,
+  publishableKey: string | undefined,
+  userAccessToken: string | null,
+  extra?: Record<string, string>,
+): Record<string, string> | null {
+  if (serviceRoleKey) return supabaseServiceHeaders(serviceRoleKey, extra);
+  if (publishableKey && userAccessToken) {
+    return {
+      apikey: publishableKey,
+      Authorization: `Bearer ${userAccessToken}`,
+      ...extra,
+    };
+  }
+  return null;
+}
+
 async function isUserPremiumServer(
   baseUrl: string,
-  serviceRoleKey: string,
+  headers: Record<string, string>,
   userId: string,
 ): Promise<boolean> {
   const query = new URLSearchParams({
@@ -66,7 +84,7 @@ async function isUserPremiumServer(
   let entRes: Response;
   try {
     entRes = await fetch(`${baseUrl}/rest/v1/subscription_entitlements?${query.toString()}`, {
-      headers: supabaseServiceHeaders(serviceRoleKey),
+      headers,
     });
   } catch (err) {
     console.error("[FALORA entitlement]", err, userId);
@@ -122,15 +140,20 @@ function checkRateLimit(request: Request, scope: string, userId: string | null):
  */
 async function checkFreeDailyQuota(
   userId: string | null,
+  accessToken: string | null,
   readingType: "dream" | "coffee",
 ): Promise<Response | null> {
   if (!userId) return null;
   const supabaseUrl = process.env["VITE_SUPABASE_URL"];
   const serviceRoleKey = process.env["SUPABASE_SERVICE_ROLE_KEY"];
-  if (!supabaseUrl || !serviceRoleKey) return null;
+  const publishableKey = process.env["VITE_SUPABASE_PUBLISHABLE_KEY"];
+  if (!supabaseUrl) return null;
+
+  const baseHeaders = supabaseReadHeaders(serviceRoleKey, publishableKey, accessToken);
+  if (!baseHeaders) return null;
 
   const baseUrl = supabaseUrl.replace(/\/$/, "");
-  if (await isUserPremiumServer(baseUrl, serviceRoleKey, userId)) return null;
+  if (await isUserPremiumServer(baseUrl, baseHeaders, userId)) return null;
 
   const startOfDay = new Date();
   startOfDay.setUTCHours(0, 0, 0, 0);
@@ -143,10 +166,11 @@ async function checkFreeDailyQuota(
   let res: Response;
   try {
     res = await fetch(`${baseUrl}/rest/v1/readings?${query.toString()}`, {
-      headers: supabaseServiceHeaders(serviceRoleKey, {
+      headers: {
+        ...baseHeaders,
         Prefer: "count=exact",
         Range: "0-0",
-      }),
+      },
     });
   } catch (err) {
     console.error("[FALORA quota]", err, readingType);
@@ -176,7 +200,7 @@ async function checkFreeDailyQuota(
 
 /**
  * Verifies user session and (optionally) active server-verified Premium entitlement
- * whenever Supabase server credentials are configured in the environment.
+ * whenever Supabase credentials are configured in the environment.
  */
 async function verifyAccess(
   request: Request,
@@ -184,8 +208,10 @@ async function verifyAccess(
 ): Promise<AuthCheckResult | AuthCheckFail> {
   const supabaseUrl = process.env["VITE_SUPABASE_URL"];
   const serviceRoleKey = process.env["SUPABASE_SERVICE_ROLE_KEY"];
-  if (!supabaseUrl || !serviceRoleKey) {
-    return { ok: true, userId: null, verifiedServer: false };
+  const publishableKey = process.env["VITE_SUPABASE_PUBLISHABLE_KEY"];
+  const apiKey = serviceRoleKey || publishableKey;
+  if (!supabaseUrl || !apiKey) {
+    return { ok: true, userId: null, accessToken: null, verifiedServer: false };
   }
 
   const authHeader = request.headers.get("authorization") ?? "";
@@ -203,7 +229,7 @@ async function verifyAccess(
     userRes = await fetch(`${baseUrl}/auth/v1/user`, {
       headers: {
         Authorization: `Bearer ${token}`,
-        apikey: serviceRoleKey,
+        apikey: apiKey,
       },
     });
   } catch (err) {
@@ -232,7 +258,8 @@ async function verifyAccess(
   }
 
   if (requirePremium) {
-    const active = await isUserPremiumServer(baseUrl, serviceRoleKey, userId);
+    const readHeaders = supabaseReadHeaders(serviceRoleKey, publishableKey, token);
+    const active = readHeaders ? await isUserPremiumServer(baseUrl, readHeaders, userId) : false;
     if (!active) {
       return {
         ok: false,
@@ -244,7 +271,7 @@ async function verifyAccess(
     }
   }
 
-  return { ok: true, userId, verifiedServer: true };
+  return { ok: true, userId, accessToken: token, verifiedServer: true };
 }
 
 const ChatBodySchema = z.object({
@@ -389,7 +416,7 @@ async function handleDream(request: Request): Promise<Response> {
   const rateErr = checkRateLimit(request, "dream", auth.userId);
   if (rateErr) return rateErr;
 
-  const quotaErr = await checkFreeDailyQuota(auth.userId, "dream");
+  const quotaErr = await checkFreeDailyQuota(auth.userId, auth.accessToken, "dream");
   if (quotaErr) return quotaErr;
 
   const parsed = DreamBodySchema.safeParse(await parseJson(request));
@@ -473,7 +500,7 @@ async function handleCoffee(request: Request): Promise<Response> {
   const rateErr = checkRateLimit(request, "coffee", auth.userId);
   if (rateErr) return rateErr;
 
-  const quotaErr = await checkFreeDailyQuota(auth.userId, "coffee");
+  const quotaErr = await checkFreeDailyQuota(auth.userId, auth.accessToken, "coffee");
   if (quotaErr) return quotaErr;
 
   const parsed = CoffeeBodySchema.safeParse(await parseJson(request));
@@ -667,16 +694,18 @@ export async function handleApiRequest(request: Request): Promise<Response | nul
   const url = new URL(request.url);
   if (!url.pathname.startsWith("/api/")) return null;
 
-  const supabaseServerVerified = Boolean(
-    process.env["VITE_SUPABASE_URL"] && process.env["SUPABASE_SERVICE_ROLE_KEY"],
-  );
+  const supabaseUrl = process.env["VITE_SUPABASE_URL"];
+  const serviceRoleKey = process.env["SUPABASE_SERVICE_ROLE_KEY"];
+  const publishableKey = process.env["VITE_SUPABASE_PUBLISHABLE_KEY"];
+  const supabaseServerVerified = Boolean(supabaseUrl && (serviceRoleKey || publishableKey));
+  const accountDeletionReady = Boolean(supabaseUrl && serviceRoleKey);
 
   if (url.pathname === "/api/ai/status" && request.method === "GET") {
     return jsonResponse({
       geminiConfigured: isGeminiConfigured(),
       supabaseServerVerified,
       dailyLimitEnforced: supabaseServerVerified,
-      accountDeletionReady: supabaseServerVerified,
+      accountDeletionReady,
     });
   }
 
